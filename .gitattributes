@@ -5,5 +5,5 @@
 *.ico binary
 *.icns binary
 *.onnx binary
-LICENZE-TERZE-PARTI.txt linguist-generated
-licenze/* linguist-vendored
+THIRD-PARTY-LICENSES.txt linguist-generated
+licenses/* linguist-vendored

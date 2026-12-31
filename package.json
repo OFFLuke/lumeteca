@@ -9,8 +9,8 @@
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
-    "licenze": "node scripts/licenze.mjs",
-    "pacchetto": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pacchetto.ps1"
+    "licenses": "node scripts/licenses.mjs",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

@@ -1,5 +1,5 @@
-// Genera LICENZE-TERZE-PARTI.txt, che viene installato insieme all'app.
-// Da rilanciare quando cambiano le dipendenze: npm run licenze
+// Generates THIRD-PARTY-LICENSES.txt, which is installed with the app.
+// Run it again when dependencies change: npm run licenses
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,7 +12,7 @@ const notices = (dir) =>
     .filter((e) => e.isFile() && isNotice(e.name) && !/\.spdx$/i.test(e.name))
     .map((e) => text(join(dir, e.name)));
 
-// solo ciò che finisce nell'app per Windows: niente dipendenze di sviluppo o di compilazione
+// only what ends up in the Windows app: no development or build dependencies
 const meta = JSON.parse(
   execFileSync(
     "cargo",
@@ -37,7 +37,7 @@ const parts = meta.packages
     const dir = dirname(p.manifest_path);
     const texts = notices(dir);
     if (!texts.length && p.license_file && existsSync(join(dir, p.license_file))) texts.push(text(join(dir, p.license_file)));
-    return { name: `${p.name} ${p.version}`, license: p.license ?? "vedi testo", url: p.repository ?? `https://crates.io/crates/${p.name}`, authors: p.authors, texts };
+    return { name: `${p.name} ${p.version}`, license: p.license ?? "see text", url: p.repository ?? `https://crates.io/crates/${p.name}`, authors: p.authors, texts };
   });
 for (const n of ["svelte", "@tauri-apps/api", "@tauri-apps/plugin-dialog"]) {
   const dir = join("node_modules", n);
@@ -46,38 +46,38 @@ for (const n of ["svelte", "@tauri-apps/api", "@tauri-apps/plugin-dialog"]) {
 }
 parts.sort((a, b) => a.name.localeCompare(b.name, "en"));
 
-// lo stesso testo (di solito la licenza Apache) si scrive una volta sola
+// the same text (usually the Apache licence) is written only once
 const byText = new Map();
 for (const p of parts) for (const t of new Set(p.texts)) byText.set(t, [...(byText.get(t) ?? []), p.name]);
 const bare = parts.filter((p) => !p.texts.length);
 
 const out = [
-  "LICENZE DEI COMPONENTI DI TERZE PARTI",
-  "Lumeteca usa i componenti elencati qui sotto. Ognuno resta soggetto alla propria licenza.",
-  "Dove una licenza ne propone più d'una (OR), Lumeteca usa il componente secondo una di esse.",
-  "I componenti con licenza MPL-2.0 sono usati senza modifiche: i sorgenti sono all'indirizzo indicato.",
+  "THIRD-PARTY LICENSES",
+  "Lumeteca uses the components listed below. Each remains under its own licence.",
+  "Where a component offers more than one licence (OR), Lumeteca uses it under one of them.",
+  "MPL-2.0 components are used unmodified: their source is at the address shown.",
   rule,
-  "MODELLI E LIBRERIE NATIVE",
-  "- YuNet, rilevamento dei volti (OpenCV Zoo) | MIT | https://github.com/opencv/opencv_zoo",
-  "- SFace, riconoscimento dei volti (OpenCV Zoo) | Apache-2.0 | https://github.com/opencv/opencv_zoo",
+  "MODELS AND NATIVE LIBRARIES",
+  "- YuNet, face detection (OpenCV Zoo) | MIT | https://github.com/opencv/opencv_zoo",
+  "- SFace, face recognition (OpenCV Zoo) | Apache-2.0 | https://github.com/opencv/opencv_zoo",
   "- ONNX Runtime (Microsoft) | MIT | https://github.com/microsoft/onnxruntime",
   "- DirectML.dll (Microsoft) | Microsoft Software License Terms | https://www.nuget.org/packages/Microsoft.AI.DirectML",
   "- Microsoft Visual C++ Runtime | Microsoft Software License Terms | https://visualstudio.microsoft.com/license-terms/",
   "",
-  "LIBRERIE",
+  "LIBRARIES",
   ...parts.map((p) => `- ${p.name} | ${p.license} | ${p.url}`),
 ];
 if (bare.length) {
-  out.push("", "Questi pacchetti dichiarano la licenza ma non ne includono il testo. Autori indicati:");
-  for (const p of bare) out.push(`- ${p.name} | ${p.license} | ${p.authors.map((a) => a.replace(/\s*<[^>]*>/, "")).join(", ") || "non indicati"}`);
+  out.push("", "These packages declare a licence but do not include its text. Listed authors:");
+  for (const p of bare) out.push(`- ${p.name} | ${p.license} | ${p.authors.map((a) => a.replace(/\s*<[^>]*>/, "")).join(", ") || "not listed"}`);
 }
 const section = (title, body) => out.push("", rule, title, rule, "", body);
-section("YuNet", text("licenze/yunet-LICENSE.txt"));
-section("SFace", text("licenze/sface-LICENSE.txt"));
-section("ONNX Runtime", text("licenze/onnxruntime-LICENSE.txt"));
+section("YuNet", text("licenses/yunet-LICENSE.txt"));
+section("SFace", text("licenses/sface-LICENSE.txt"));
+section("ONNX Runtime", text("licenses/onnxruntime-LICENSE.txt"));
 for (const [t, names] of byText) section(names.join(", "), t);
-section("Componenti inclusi in ONNX Runtime", text("licenze/onnxruntime-ThirdPartyNotices.txt"));
-writeFileSync("LICENZE-TERZE-PARTI.txt", out.join("\n") + "\n");
+section("Components included in ONNX Runtime", text("licenses/onnxruntime-ThirdPartyNotices.txt"));
+writeFileSync("THIRD-PARTY-LICENSES.txt", out.join("\n") + "\n");
 
 const kinds = [...new Set(parts.map((p) => p.license))].sort();
-console.log(`${parts.length} librerie, ${byText.size} testi, ${bare.length} senza testo\n${kinds.join("\n")}`);
+console.log(`${parts.length} libraries, ${byText.size} texts, ${bare.length} without text\n${kinds.join("\n")}`);

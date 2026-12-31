@@ -1,20 +1,20 @@
 # Privacy
 
-Lumeteca lavora sul tuo PC. Non ha un account, non raccoglie statistiche, non mostra pubblicità e non invia foto o dati agli sviluppatori.
+Lumeteca works on your PC. It has no account, collects no statistics, shows no ads and sends no photos or data to its developers.
 
-## Cosa salva e dove
+## What it stores and where
 
-- **Nella cartella delle foto**, in una sottocartella nascosta `.lumeteca`: indice, miniature, album, didascalie, testi letti nelle foto, luoghi, nomi delle persone e dati numerici dei volti. Se la cartella è in sola lettura, tutto questo va nei dati dell'app.
-- **Nei dati dell'app**, in `%APPDATA%\io.github.offluke.lumeteca`: impostazioni e chiave di accesso da iPhone.
+- **In your photo folder**, in a `.lumeteca` subfolder: index, thumbnails, albums, captions, text read from photos, places, people's names and numeric face data. If the folder is read-only, all of this goes into the app data instead.
+- **In the app data**, in `%APPDATA%\io.github.offluke.lumeteca`: settings and the iPhone access key.
 
-I dati dei volti servono a raggruppare le foto della stessa persona e sono informazioni delicate: se condividi o copi la cartella delle foto, ricordati che `.lumeteca` li contiene.
+Face data is used to group photos of the same person and is sensitive. If you share or copy your photo folder, remember that `.lumeteca` contains it.
 
-## Rete
+## Network
 
-Con l'accesso da iPhone spento, Lumeteca non accetta collegamenti. Quando lo attivi, il PC mostra le foto in sola lettura a chi ha il codice, nella rete di casa o in quella Tailscale. In casa il collegamento usa HTTP, che non è cifrato: attivalo solo su reti di cui ti fidi. Chi ha il codice vede la libreria, quindi non condividerlo; puoi annullarlo con **Scollega tutti i telefoni…**.
+With iPhone access off, Lumeteca accepts no connections. When you turn it on, the PC shows your photos, read-only, to anyone who has the code, on your home network or your Tailscale network. At home the connection uses HTTP, which is not encrypted, so enable it only on networks you trust. Anyone with the code can see the library: do not share it. You can revoke it with **Scollega tutti i telefoni…**.
 
-I pulsanti in Informazioni aprono pagine web solo quando li premi. Le donazioni sono gestite da GitHub, con le sue regole sulla privacy.
+The buttons in the About window open web pages only when you press them. Donations are handled by GitHub under its own privacy policy.
 
-## Cancellare tutto
+## Deleting everything
 
-Disinstalla Lumeteca, poi elimina `.lumeteca` dalla cartella delle foto e `io.github.offluke.lumeteca` da `%APPDATA%`. In questo modo perdi anche album, didascalie e modifiche; le foto originali restano.
+Uninstall Lumeteca, then delete `.lumeteca` from your photo folder and `io.github.offluke.lumeteca` from `%APPDATA%`. This also removes albums, captions and edits. Your original photos remain.

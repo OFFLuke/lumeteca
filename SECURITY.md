@@ -1,5 +1,5 @@
-# Sicurezza
+# Security
 
-Se trovi una vulnerabilità non aprire una issue pubblica: usa la [segnalazione privata di GitHub](https://github.com/OFFLuke/lumeteca/security/advisories/new). Indica la versione, i passi per riprodurla e cosa permette di fare.
+If you find a vulnerability, do not open a public issue: use [GitHub private reporting](https://github.com/OFFLuke/lumeteca/security/advisories/new). Include the version, the steps to reproduce it and what it allows.
 
-Le correzioni riguardano l'ultima versione pubblicata. Interessano soprattutto l'accesso da iPhone, la lettura di file fuori dalla libreria e i file immagine o video costruiti per causare danni.
+Fixes apply to the latest published version. The areas that matter most are iPhone access, reading files outside the library, and image or video files crafted to cause harm.

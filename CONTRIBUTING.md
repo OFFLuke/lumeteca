@@ -1,18 +1,20 @@
-# Partecipare a Lumeteca
+# Contributing to Lumeteca
 
-Segnalazioni e proposte vanno nelle [issue](https://github.com/OFFLuke/lumeteca/issues). Per una modifica grande, aprine una prima di scrivere il codice.
+Reports and ideas belong in the [issues](https://github.com/OFFLuke/lumeteca/issues). For a large change, open one before writing code.
 
-1. Fai un fork e crea un branch, per esempio `fix/data-video`.
-2. Tieni la modifica piccola e aggiungi un test quando cambi il motore in `src-tauri`.
-3. Lancia `npm run check` e, in `src-tauri`, `cargo test --lib`.
-4. Se cambi le dipendenze, lancia `npm run licenze`. Accettiamo solo licenze compatibili con MIT, quindi niente GPL o AGPL.
-5. Apri la pull request spiegando cosa cambia e come l'hai provato.
+1. Fork the repository and create a branch, for example `fix/video-date`.
+2. Keep the change small, and add a test when you change the engine in `src-tauri`.
+3. Run `npm run check` and, in `src-tauri`, `cargo test --lib`.
+4. If you change dependencies, run `npm run licenses`. Only MIT-compatible licences are accepted, so no GPL or AGPL.
+5. Open the pull request, explaining what changes and how you tested it.
 
-## Regole del progetto
+The interface and the code comments are currently in Italian. Issues and pull requests are welcome in English or Italian.
 
-- I file originali non si modificano mai.
-- Niente foto private, nomi o percorsi personali nel codice, nei test o nelle issue.
-- Nessun dato lascia il PC senza una scelta esplicita di chi usa l'app.
-- Icone, nomi e grafica devono essere originali: non copiare risorse di Apple o di altre app.
+## Project rules
 
-Inviando un contributo accetti di distribuirlo con la licenza [MIT](LICENSE).
+- Original files are never modified.
+- No private photos, names or personal paths in code, tests or issues.
+- No data leaves the PC without an explicit choice by the person using the app.
+- Icons, names and artwork must be original: do not copy assets from Apple or other apps.
+
+By submitting a contribution you agree to release it under the [MIT licence](LICENSE).

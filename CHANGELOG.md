@@ -1,5 +1,5 @@
-# Novità
+# Changelog
 
-## 0.1.0 (non ancora pubblicata)
+## 0.1.0 (unreleased)
 
-Prima versione: libreria, ricerca, album, persone, luoghi, ricordi, modifiche, duplicati, importazione, esportazione e accesso da iPhone.
+First version: library, search, albums, people, places, memories, editing, duplicates, import, export and iPhone access.

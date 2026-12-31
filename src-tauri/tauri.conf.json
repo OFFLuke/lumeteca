@@ -59,7 +59,7 @@
     ],
     "resources": {
       "models/*": "models/",
-      "../LICENZE-TERZE-PARTI.txt": "LICENZE-TERZE-PARTI.txt"
+      "../THIRD-PARTY-LICENSES.txt": "THIRD-PARTY-LICENSES.txt"
     },
     "icon": [
       "icons/32x32.png",
@@ -73,7 +73,7 @@
     "licenseFile": "../LICENSE",
     "copyright": "Copyright (c) 2026 OFFLuke",
     "category": "Photography",
-    "shortDescription": "Le tue foto e i tuoi video, sul tuo PC",
+    "shortDescription": "Your photos and videos, on your own PC",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
@@ -82,7 +82,7 @@
           "English"
         ],
         "displayLanguageSelector": false,
-        "installerHooks": "installatore.nsh"
+        "installerHooks": "installer.nsh"
       }
     }
   }

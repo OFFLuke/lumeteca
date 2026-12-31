@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach private photos, QR codes or iPhone access links.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what happened instead.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Lumeteca version, description: "Shown under Informazioni in the sidebar.", placeholder: "0.1.0" }
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes: { label: Windows version, placeholder: "Windows 11 25H2" }
+    validations: { required: true }
+  - type: input
+    id: library
+    attributes: { label: Library size and type of disk, placeholder: "20,000 photos, external SSD" }

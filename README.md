@@ -1,75 +1,77 @@
 <p align="center"><img src="public/logo.png" width="112" alt=""></p>
 <h1 align="center">Lumeteca</h1>
-<p align="center">Le tue foto e i tuoi video, sul tuo PC. Per Windows, gratuita e con codice aperto.</p>
-<p align="center"><a href="https://github.com/OFFLuke/lumeteca/releases/latest"><b>Scarica</b></a> · <a href="README.en.md">English</a> · <a href="CHANGELOG.md">Novità</a></p>
+<p align="center">Your photos and videos, on your own PC. Free and open source, for Windows.</p>
+<p align="center"><a href="https://github.com/OFFLuke/lumeteca/releases/latest"><b>Download</b></a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-Lumeteca apre una cartella di foto e video, per esempio quella esportata dall'iPhone o da iCloud, e la trasforma in una libreria da sfogliare. Non serve un account e i file originali non vengono spostati.
+Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export, and turns it into a library you can browse. No account is needed and your original files stay where they are.
 
-![La libreria di Lumeteca](docs/lumeteca-libreria.png)
+> The app's interface is currently available in Italian only.
 
-## Cosa fa
+![The Lumeteca library](docs/library.png)
 
-- **Sfoglia** per anni, mesi, giorni o tutto insieme, con le foto vicine sempre a portata nel visore.
-- **Riconosce** Live Photo, ritratti, panoramiche, RAW, slow motion, time-lapse e video cinema.
-- **Cerca** per persona, luogo, data, tipo, parola chiave e testo scritto nelle foto.
-- **Organizza** con album, album smart, preferiti, foto nascoste, didascalie e parole chiave.
-- **Raggruppa** persone, luoghi e ricordi. Il riconoscimento dei volti gira sul PC.
-- **Modifica** luce, colore, ritaglio e rotazione senza toccare il file originale.
-- **Trova i duplicati** e li unisce.
-- **Importa ed esporta** da telefono, scheda o cartella.
-- **Mostra le foto su iPhone** dal browser, in casa o fuori con Tailscale.
+## Features
 
-## Installazione
+- **Browse** by year, month, day or everything at once, with nearby photos always in reach in the viewer.
+- **Recognises** Live Photos, portraits, panoramas, RAW, slow motion, time-lapse and cinematic video.
+- **Search** by person, place, date, type, keyword and text inside photos.
+- **Organise** with albums, smart albums, favourites, hidden photos, captions and keywords.
+- **Group** people, places and memories. Face recognition runs on your PC.
+- **Edit** light, colour, crop and rotation without touching the original file.
+- **Find duplicates** and merge them.
+- **Import and export** from a phone, card or folder.
+- **View your photos on an iPhone** in the browser, at home or away with Tailscale.
 
-Serve Windows 10 o 11 a 64 bit. Non servono permessi di amministratore.
+![A photo open in the viewer](docs/viewer.png)
 
-1. Scarica l'installer dalla [pagina dei rilasci](https://github.com/OFFLuke/lumeteca/releases/latest) e aprilo.
-2. Windows può mostrare “PC protetto da Windows”, perché l'installer non ha una firma digitale a pagamento. Prima di continuare puoi confrontare la sua impronta con `SHA256SUMS.txt`, pubblicato accanto:
+## Installation
+
+You need 64-bit Windows 10 or 11. Administrator rights are not required.
+
+1. Download the installer from the [releases page](https://github.com/OFFLuke/lumeteca/releases/latest) and open it.
+2. Windows may show “Windows protected your PC”, because the installer has no paid code signature. Before continuing, you can compare its hash with `SHA256SUMS.txt`, published next to it:
 
    ```powershell
    Get-FileHash .\Lumeteca_*_x64-setup.exe
    ```
 
-   Se coincide, scegli **Ulteriori informazioni → Esegui comunque**.
-3. Apri Lumeteca e scegli la cartella con le foto.
+   If they match, choose **More info → Run anyway**.
+3. Open Lumeteca and choose your photo folder.
 
-Per le anteprime di alcuni video è utile avere [FFmpeg](https://ffmpeg.org) installato. Le foto HEIC dell'iPhone richiedono le estensioni HEIF e HEVC del Microsoft Store.
+[FFmpeg](https://ffmpeg.org) is useful for the thumbnails of some videos. iPhone HEIC photos need the HEIF and HEVC extensions from the Microsoft Store.
 
-L'interfaccia per ora è solo in italiano.
+## Viewing photos on an iPhone
 
-## Vedere le foto da iPhone
+1. Open **iPhone…** in the sidebar and turn on **Vedi le foto su iPhone**. If Windows asks for network access, allow private networks.
+2. Scan the code with the camera. Away from home you need [Tailscale](https://tailscale.com) on both the PC and the iPhone.
+3. In Safari choose **Share → Add to Home Screen**.
 
-1. Apri **iPhone…** nella barra laterale e attiva **Vedi le foto su iPhone**. Se Windows chiede l'accesso alla rete, consenti le reti private.
-2. Inquadra il codice con la fotocamera. Fuori casa serve [Tailscale](https://tailscale.com) sul PC e sull'iPhone.
-3. In Safari scegli **Condividi → Aggiungi alla schermata Home**.
+The PC must be on, but Lumeteca can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Scollega tutti i telefoni…** revokes the codes already used.
 
-Il PC dev'essere acceso, ma Lumeteca può restare chiusa: quando l'accesso è attivo, un piccolo server senza finestra parte con Windows. L'accesso è spento finché non lo attivi, è in sola lettura e non mostra le foto nascoste o eliminate. **Scollega tutti i telefoni…** annulla i codici già usati.
-
-**Il telefono non si collega?** Se hai rifiutato la richiesta di Windows, il firewall blocca l'app. Apri *Sicurezza di Windows → Firewall e protezione rete → Consenti app tramite firewall* e consenti Lumeteca sulle reti private. Questa modifica richiede un amministratore.
+**The phone does not connect?** If you declined the Windows prompt, the firewall is blocking the app. Open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow Lumeteca on private networks. This change needs an administrator.
 
 ## Privacy
 
-Foto, volti, luoghi e testi restano sul PC. Lumeteca non raccoglie statistiche e non invia nulla. I dettagli sono in [PRIVACY.md](PRIVACY.md).
+Photos, faces, places and text stay on your PC. Lumeteca collects no statistics and sends nothing. See [PRIVACY.md](PRIVACY.md) for details.
 
-## Sostieni il progetto
+## Support the project
 
-Lumeteca è gratuita e resterà completa per tutti. Se ti è utile puoi fare una donazione con [GitHub Sponsors](https://github.com/sponsors/OFFLuke): è facoltativa e non sblocca funzioni.
+Lumeteca is free and will stay complete for everyone. If you find it useful you can donate through [GitHub Sponsors](https://github.com/sponsors/OFFLuke). Donations are optional and unlock nothing.
 
-## Sviluppo
+## Development
 
-Servono [Node.js](https://nodejs.org) 22.12 o più recente, [Rust](https://rustup.rs) stabile e gli strumenti C++ di Visual Studio.
+You need [Node.js](https://nodejs.org) 22.12 or later, stable [Rust](https://rustup.rs) and the Visual Studio C++ tools.
 
 ```powershell
 npm ci
-npm run tauri dev      # avvia in sviluppo
-npm run check          # controlla l'interfaccia
-npm run pacchetto      # crea l'installer
+npm run tauri dev      # run in development
+npm run check          # check the interface
+npm run package        # build the installer
 ```
 
-L'app è fatta con Tauri 2, Rust, Svelte 5 e SQLite. Per partecipare leggi [CONTRIBUTING.md](CONTRIBUTING.md).
+The app is built with Tauri 2, Rust, Svelte 5 and SQLite. To take part, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Licenza
+## Licence
 
-[MIT](LICENSE). I componenti inclusi hanno le proprie licenze, raccolte in [LICENZE-TERZE-PARTI.txt](LICENZE-TERZE-PARTI.txt).
+[MIT](LICENSE). Bundled components keep their own licences, collected in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
-Lumeteca è un progetto indipendente, non affiliato ad Apple Inc. né da essa approvato. iPhone, iCloud, Live Photo e Safari sono marchi di Apple Inc., citati solo per indicare la compatibilità.
+Lumeteca is an independent project, not affiliated with or endorsed by Apple Inc. iPhone, iCloud, Live Photo and Safari are trademarks of Apple Inc., mentioned only to describe compatibility.

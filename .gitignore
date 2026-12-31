@@ -36,5 +36,5 @@ desktop.ini
 dist/
 dist-bundle/
 
-# Librerie Microsoft copiate da scripts/pacchetto.ps1
+# Microsoft libraries copied by scripts/package.ps1
 src-tauri/redist/

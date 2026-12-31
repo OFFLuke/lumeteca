@@ -569,7 +569,7 @@ fn open_link(app: AppHandle, what: String) -> Result<(), String> {
         "issues" => HSTRING::from(format!("{PROJECT}/issues")),
         "donate" => HSTRING::from(DONATE),
         "licenses" => {
-            let p = app.path().resource_dir().map_err(|e| e.to_string())?.join("LICENZE-TERZE-PARTI.txt");
+            let p = app.path().resource_dir().map_err(|e| e.to_string())?.join("THIRD-PARTY-LICENSES.txt");
             HSTRING::from(p.as_os_str())
         }
         _ => return Err("Collegamento sconosciuto".into()),

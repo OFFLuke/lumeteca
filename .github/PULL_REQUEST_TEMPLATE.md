@@ -1,8 +1,8 @@
-## Cosa cambia e perché
+## What changes and why
 
-## Come l'ho provato
+## How I tested it
 
 - [ ] `npm run check`
 - [ ] `cargo test --lib` in `src-tauri`
-- [ ] Nessuna foto privata o dato personale nei file aggiunti
-- [ ] Se sono cambiate le dipendenze: `npm run licenze`
+- [ ] No private photos or personal data in the added files
+- [ ] If dependencies changed: `npm run licenses`

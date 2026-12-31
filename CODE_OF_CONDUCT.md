@@ -1,9 +1,9 @@
-# Codice di condotta
+# Code of conduct
 
-Vogliamo che chiunque possa partecipare a Lumeteca sentendosi a proprio agio.
+We want everyone to feel comfortable taking part in Lumeteca.
 
-- Tratta gli altri con rispetto, anche quando non sei d'accordo.
-- Critica le idee e il codice, non le persone.
-- Non sono ammessi insulti, molestie, discriminazioni o la pubblicazione di dati privati altrui.
+- Treat others with respect, even when you disagree.
+- Criticise ideas and code, not people.
+- Insults, harassment, discrimination and publishing other people's private data are not allowed.
 
-Chi mantiene il progetto può modificare o rimuovere i contenuti che violano queste regole e, nei casi gravi o ripetuti, bloccare chi li pubblica. Per segnalare un comportamento usa la [segnalazione di GitHub](https://docs.github.com/it/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+Maintainers may edit or remove content that breaks these rules and, in serious or repeated cases, block the people who post it. To report behaviour, use [GitHub's reporting tools](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).

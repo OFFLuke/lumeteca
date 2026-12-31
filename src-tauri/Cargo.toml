@@ -1,7 +1,7 @@
 [package]
 name = "lumeteca"
 version = "0.1.0"
-description = "Libreria di foto e video per Windows, tutta sul tuo PC"
+description = "Photo and video library for Windows, entirely on your PC"
 license = "MIT"
 repository = "https://github.com/OFFLuke/lumeteca"
 edition = "2021"
@@ -32,12 +32,12 @@ windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_Shell"
     "Win32_System_Registry", "Win32_System_Threading", "Win32_System_WinRT", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging",
     "Win32_Storage_FileSystem", "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams"] }
 
-# In sviluppo l'analisi dei volti (ridimensionamenti, raddrizzamento, raggruppamento)
-# senza ottimizzazioni sarebbe decine di volte più lenta.
+# In development, face analysis (resizing, straightening, grouping)
+# would be dozens of times slower without optimisations.
 [profile.dev]
 opt-level = 1
-# con ottimizzazioni attive la compilazione incrementale su Windows a volte produce
-# errori di link (simboli "anon.*.llvm" non risolti): meglio ricompilare il crate intero
+# With optimisations on, incremental builds on Windows sometimes cause
+# link errors (unresolved "anon.*.llvm" symbols): better to rebuild the whole crate
 incremental = false
 
 [profile.dev.package."*"]

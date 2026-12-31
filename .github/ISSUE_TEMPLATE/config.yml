@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Problema di sicurezza
+  - name: Security problem
     url: https://github.com/OFFLuke/lumeteca/security/advisories/new
-    about: Segnalalo in privato, non in una issue pubblica.
+    about: Report it privately, not in a public issue.

@@ -1,0 +1,28 @@
+# Before making the repository public
+
+## Once
+
+- [ ] Search for “Lumeteca” among registered trademarks ([TMview](https://www.tmdn.org/tmview/)) and on the web.
+- [ ] Enable [GitHub Sponsors](https://github.com/sponsors) for OFFLuke. It needs personal details, a bank account and two-factor authentication, entered only by the account owner.
+- [ ] Once the Sponsors page is live, set `DONATIONS_OPEN` to `true` in `src/lib/project.ts`. Until then the button in the app stays hidden.
+- [ ] Ask an accountant how to declare donations.
+- [ ] Try the installer downloaded from a browser, and iPhone access from a real phone.
+- [ ] Check the sidebar on Windows 10, which has no transparency effect.
+- [ ] Remove the `open-pull-requests-limit: 0` lines from `.github/dependabot.yml`, so GitHub proposes dependency updates.
+- [ ] Make the repository public: *Settings → General → Danger Zone*.
+- [ ] Right after, enable *Settings → Advanced Security → Private vulnerability reporting* and protect the `main` branch.
+
+## For every version
+
+1. Update the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, then `CHANGELOG.md`.
+2. If dependencies changed, run `npm run licenses`.
+3. Create the tag:
+
+   ```powershell
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+4. GitHub builds and tests the installer, then prepares a draft on the releases page. Try it, then publish the draft.
+
+The installer is not signed, so Windows shows a warning. A signing certificate reduces it and can be added later.

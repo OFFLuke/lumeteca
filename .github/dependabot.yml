@@ -1,4 +1,4 @@
-# Fermo finché la repository è privata, per non consumare minuti di compilazione: vedi docs/PUBBLICAZIONE.md
+# Paused while the repository is private, to save build minutes: see docs/RELEASING.md
 version: 2
 updates:
   - package-ecosystem: npm
