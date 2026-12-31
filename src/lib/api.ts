@@ -195,13 +195,10 @@ export interface JobProgress {
 /** Accesso alle foto dall'iPhone. */
 export interface PhoneStatus {
   enabled: boolean;
-  /** true = solo Wi-Fi di casa, false = Tailscale */
-  wifi: boolean;
   /** contiene la chiave segreta: solo per il codice QR e "Copia link" */
   url: string | null;
   /** indirizzo senza chiave */
   address: string | null;
-  tailscale: boolean;
   error: string | null;
   /** istante UNIX dell'ultimo accesso */
   last_seen: number | null;
@@ -283,7 +280,7 @@ export const api = {
   mediaExtensions: () => invoke<string[]>("media_extensions"),
   openLink: (what: "project" | "issues" | "sponsors" | "kofi" | "licenses") => invoke<void>("open_link", { what }),
   phoneStatus: () => invoke<PhoneStatus>("phone_status"),
-  phoneSet: (enabled: boolean, wifi: boolean) => invoke<PhoneStatus>("phone_set", { enabled, wifi }),
+  phoneSet: (enabled: boolean) => invoke<PhoneStatus>("phone_set", { enabled }),
   /** cambia la chiave: tutti i telefoni devono inquadrare il nuovo codice */
   phoneRevoke: () => invoke<PhoneStatus>("phone_revoke"),
 };

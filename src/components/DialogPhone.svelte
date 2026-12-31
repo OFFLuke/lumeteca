@@ -9,7 +9,6 @@
   let status = $state.raw<PhoneStatus | null>(null);
   // ciò che si è scelto: precede lo stato vero finché il PC non risponde
   let enabled = $state(false);
-  let wifi = $state(false);
   let busy = $state(false);
   let error = $state("");
   /** l'ultima lettura dello stato non è riuscita */
@@ -43,7 +42,6 @@
   function show(s: PhoneStatus) {
     status = s;
     enabled = s.enabled;
-    wifi = s.wifi;
     unread = "";
   }
 
@@ -82,9 +80,9 @@
     if (busy) return; // ci pensa il ciclo già in corso
     change(async () => {
       for (;;) {
-        const [on, home] = [enabled, wifi];
-        const s = await api.phoneSet(on, home);
-        if (on === enabled && home === wifi) return s;
+        const on = enabled;
+        const s = await api.phoneSet(on);
+        if (on === enabled) return s;
         status = s; // scelta cambiata nel frattempo: si manda anche quella
       }
     });
@@ -140,26 +138,10 @@
   <span class="track"></span>
 </button>
 
-<fieldset disabled={!status}>
-  <legend>Da dove</legend>
-  <label>
-    <input type="radio" name="phone-net" value={false} bind:group={wifi} onchange={apply} />
-    <span>
-      <b>Ovunque, con Tailscale</b> (consigliato)
-      <small>Cifrato, in casa e fuori. Tailscale dev'essere attivo anche sull'iPhone.</small>
-    </span>
-  </label>
-  <label>
-    <input type="radio" name="phone-net" value={true} bind:group={wifi} onchange={apply} />
-    <span>
-      <b>Solo sul Wi-Fi di casa</b>
-      <small>Non cifrato: usalo solo su una rete privata di cui ti fidi.</small>
-    </span>
-  </label>
-</fieldset>
+<p class="note">Funziona quando iPhone e PC sono sulla stessa rete di casa. Il collegamento non è cifrato: attivalo solo su una rete di cui ti fidi.</p>
 
-{#if status && !status.tailscale && !wifi}
-  <p class="warn" role="status">Tailscale non è attivo su questo PC: aprilo e collegati, oppure scegli il Wi-Fi di casa.</p>
+{#if enabled && !busy && status?.enabled && !status.address && !status.error}
+  <p class="warn" role="status">Questo PC non è collegato alla rete di casa: collegalo e il codice comparirà qui.</p>
 {/if}
 {#if error || unread || status?.error}
   <p class="error" role="alert">{error || unread || status?.error}</p>
@@ -270,38 +252,6 @@
     .track::after {
       transition: none;
     }
-  }
-  fieldset {
-    min-width: 0;
-    margin: 10px 0 0;
-    padding: 0;
-    border: 0;
-  }
-  legend {
-    padding: 0;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-  label {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 7px 0;
-    font-size: 13px;
-  }
-  label input {
-    flex: none;
-    margin: 2px 0 0;
-    accent-color: var(--accent);
-  }
-  b {
-    font-weight: 500;
-  }
-  small {
-    display: block;
-    font-size: 12.5px;
-    color: var(--text-2);
   }
   .warn {
     margin: 8px 0 0;

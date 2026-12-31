@@ -57,7 +57,7 @@
       <ul>
         <li>Il PC è acceso e non in sospensione</li>
         <li>L'accesso da iPhone è attivo in Lumeteca</li>
-        <li>Tailscale è attivo sull'iPhone, oppure sei sul Wi-Fi di casa</li>
+        <li>L'iPhone è sul Wi-Fi di casa</li>
       </ul>
       <button class="wide" onclick={load} disabled={data.busy}>{data.busy ? "Provo…" : "Riprova"}</button>
     {:else}

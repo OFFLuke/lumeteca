@@ -1,6 +1,6 @@
 //! Pagina web per iPhone: un piccolo server HTTP, di sola lettura e spento finché non lo si attiva.
 //!
-//! Chi può entrare: solo dispositivi della rete Tailscale (o, a scelta, del Wi-Fi di casa) che
+//! Chi può entrare: solo dispositivi della rete di casa, o di una rete privata virtuale (VPN), che
 //! hanno la chiave contenuta nel QR. Ogni richiesta ricontrolla chiave, rete e visibilità della
 //! foto, quindi revocare la chiave o nascondere una foto ha effetto subito.
 //!
@@ -42,8 +42,6 @@ const LOCKED: &str = r#"<!doctype html><html lang="it"><meta charset="utf-8"><me
 #[serde(default)]
 pub struct Phone {
     enabled: bool,
-    /// anche dalla rete di casa, senza Tailscale
-    wifi: bool,
     token: String,
     port: Option<u16>,
 }
@@ -81,11 +79,9 @@ fn stamp(db: &Path) -> Stamp {
 #[derive(Serialize)]
 pub struct PhoneStatus {
     enabled: bool,
-    wifi: bool,
     /// indirizzo con la chiave: va solo nel QR
     url: Option<String>,
     address: Option<String>,
-    tailscale: bool,
     error: Option<String>,
     last_seen: Option<i64>,
 }
@@ -299,20 +295,20 @@ fn refresh(state: &AppState) {
 
 // ------------------------------------------------------------------------- rete
 
-/// Indirizzi assegnati da Tailscale (100.64.0.0/10).
-fn is_tailscale(ip: Ipv4Addr) -> bool {
+/// Indirizzi 100.64.0.0/10, usati da alcune reti private virtuali.
+fn is_vpn(ip: Ipv4Addr) -> bool {
     let o = ip.octets();
     o[0] == 100 && (64..128).contains(&o[1])
 }
 
 /// `local` è l'indirizzo del PC a cui ci si è collegati, `peer` il dispositivo.
-fn allowed(local: IpAddr, peer: IpAddr, wifi: bool) -> bool {
+fn allowed(local: IpAddr, peer: IpAddr) -> bool {
     let (IpAddr::V4(local), IpAddr::V4(peer)) = (local, peer) else { return false };
     if peer.is_loopback() {
         return true; // il PC stesso
     }
     let lan = |ip: Ipv4Addr| ip.is_private() || ip.is_link_local();
-    (is_tailscale(local) && is_tailscale(peer)) || (wifi && lan(local) && lan(peer))
+    (lan(local) && lan(peer)) || (is_vpn(local) && is_vpn(peer))
 }
 
 /// Indirizzo con cui il PC raggiungerebbe `to`. Con UDP `connect` non spedisce nulla.
@@ -336,15 +332,12 @@ fn status(state: &AppState) -> PhoneStatus {
     let on = matches!(found, Probe::Ours(_));
     let stopped = (p.enabled && !on && web.starting.try_lock().is_ok())
         .then(|| "Il server delle foto è fermo: disattiva e riattiva l'accesso".to_string());
-    let ts = local_ip(Ipv4Addr::new(100, 100, 100, 100)).filter(|ip| is_tailscale(*ip));
-    let ip = if p.wifi { local_ip(Ipv4Addr::new(8, 8, 8, 8)).filter(|ip| ip.is_private()) } else { ts };
+    let ip = local_ip(Ipv4Addr::new(8, 8, 8, 8)).filter(|ip| ip.is_private());
     let address = ip.filter(|_| on).map(|ip| format!("http://{ip}:{}", p.port.unwrap_or(PORT)));
     PhoneStatus {
         enabled: p.enabled,
-        wifi: p.wifi,
         url: address.as_ref().map(|a| format!("{a}/entra?k={}", p.token)),
         address,
-        tailscale: ts.is_some(),
         error: web.error.lock().unwrap().clone().or(stopped),
         last_seen,
     }
@@ -358,14 +351,13 @@ pub async fn phone_status(state: State<'_, AppState>) -> Result<PhoneStatus, Str
 }
 
 #[tauri::command]
-pub async fn phone_set(app: AppHandle, enabled: bool, wifi: bool) -> Result<PhoneStatus, String> {
+pub async fn phone_set(app: AppHandle, enabled: bool) -> Result<PhoneStatus, String> {
     let state = app.state::<AppState>();
     change(&state, |p| {
         if p.token.is_empty() {
             p.token = new_token()?;
         }
         p.enabled = enabled;
-        p.wifi = wifi;
         Ok(())
     })?;
     if enabled {
@@ -413,7 +405,7 @@ fn accept(app: &AppHandle, stream: TcpStream) {
     let (Ok(local), Ok(peer)) = (stream.local_addr(), stream.peer_addr()) else { return };
     let link = Link { local: local.ip(), peer: peer.ip() };
     let state = app.state::<AppState>();
-    if !allowed(link.local, link.peer, state.web.phone.read().unwrap().wifi) {
+    if !allowed(link.local, link.peer) {
         return; // si chiude senza rispondere
     }
     if state.web.connections.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
@@ -680,7 +672,7 @@ fn cookie_token(cookie: &str) -> &str {
 /// Server acceso e dispositivo su una rete ammessa: restituisce la chiave valida.
 fn open_key(state: &AppState, link: Link) -> Option<String> {
     let p = state.web.phone.read().unwrap();
-    (p.enabled && allowed(link.local, link.peer, p.wifi)).then(|| p.token.clone())
+    (p.enabled && allowed(link.local, link.peer)).then(|| p.token.clone())
 }
 
 fn authorized(state: &AppState, req: &Request, link: Link) -> bool {
@@ -921,18 +913,15 @@ mod tests {
 
     #[test]
     fn networks() {
-        let (ts, ts2, lan, lan2) = (ip("100.101.1.2"), ip("100.90.3.4"), ip("192.168.1.10"), ip("192.168.1.20"));
-        assert!(allowed(ts, ts2, false));
-        assert!(!allowed(lan, lan2, false));
-        assert!(allowed(lan, lan2, true));
-        assert!(!allowed(lan, ts2, true));
-        assert!(!allowed(ts, lan2, true));
-        for wifi in [false, true] {
-            assert!(!allowed(lan, ip("8.8.8.8"), wifi)); // da internet, mai
-            assert!(!allowed(ip("93.40.1.1"), lan2, wifi));
-            assert!(!allowed(ts, ip("100.128.0.1"), wifi)); // fuori da 100.64.0.0/10
-            assert!(allowed(ip("127.0.0.1"), ip("127.0.0.1"), wifi));
-        }
+        let (vpn, vpn2, lan, lan2) = (ip("100.101.1.2"), ip("100.90.3.4"), ip("192.168.1.10"), ip("192.168.1.20"));
+        assert!(allowed(lan, lan2));
+        assert!(allowed(vpn, vpn2));
+        assert!(!allowed(lan, vpn2));
+        assert!(!allowed(vpn, lan2));
+        assert!(!allowed(lan, ip("8.8.8.8"))); // da internet, mai
+        assert!(!allowed(ip("93.40.1.1"), lan2));
+        assert!(!allowed(vpn, ip("100.128.0.1"))); // fuori da 100.64.0.0/10
+        assert!(allowed(ip("127.0.0.1"), ip("127.0.0.1")));
     }
 
     #[test]

@@ -33,7 +33,7 @@ $env:LUMETECA_SOLO_LOCALE = '1'
 $token = '0123456789abcdef' * 2
 $library = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\library").FullName
 New-Item -ItemType Directory -Force "$env:APPDATA\$id" | Out-Null
-@{ library = $library; phone = @{ enabled = $true; wifi = $false; token = $token; port = $null } } |
+@{ library = $library; phone = @{ enabled = $true; token = $token; port = $null } } |
     ConvertTo-Json | Set-Content "$env:APPDATA\$id\settings.json" -Encoding utf8
 $app = Start-Process "$dir\lumeteca.exe" -PassThru
 Test-That 'library index created' { Test-Path "$library\.lumeteca\index.sqlite" }

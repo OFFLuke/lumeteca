@@ -11,7 +11,7 @@ Face data is used to group photos of the same person and is sensitive. If you sh
 
 ## Network
 
-With iPhone access off, Lumeteca accepts no connections. When you turn it on, the PC shows your photos, read-only, to anyone who has the code, on your home network or your Tailscale network. At home the connection uses HTTP, which is not encrypted, so enable it only on networks you trust. Anyone with the code can see the library: do not share it. You can revoke it with **Scollega tutti i telefoni…**.
+With iPhone access off, Lumeteca accepts no connections. When you turn it on, the PC shows your photos, read-only, to anyone who has the code and is on your home network, or on a private network (VPN) you have set up yourself. The connection uses HTTP, which is not encrypted, so enable it only on networks you trust. Anyone with the code can see the library: do not share it. You can revoke it with **Scollega tutti i telefoni…**.
 
 The buttons in the About window open web pages only when you press them. Donations are handled by GitHub Sponsors or Ko-fi, each under its own privacy policy.
 
