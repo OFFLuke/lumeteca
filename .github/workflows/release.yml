@@ -68,9 +68,6 @@ jobs:
             "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
           } | Set-Content output/SHA256SUMS.txt
           Get-Content output/SHA256SUMS.txt
-      - name: Install, run, update, uninstall
-        shell: pwsh
-        run: ./scripts/test-installer.ps1 (Get-Item output/*.exe).FullName
       - uses: actions/upload-artifact@v7
         with:
           name: installer
@@ -78,8 +75,24 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  try-installer:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: output
+      - name: Install, run, update, uninstall
+        shell: pwsh
+        run: ./scripts/test-installer.ps1 (Get-Item output/*.exe).FullName
+
   draft:
-    needs: [tests, installer]
+    needs: [tests, installer, try-installer]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:

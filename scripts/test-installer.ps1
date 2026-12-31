@@ -30,13 +30,16 @@ foreach ($f in 'lumeteca.exe', 'DirectML.dll', 'msvcp140.dll', 'msvcp140_1.dll',
 
 # an empty library with iPhone access on, reachable only from this computer
 $env:LUMETECA_SOLO_LOCALE = '1'
+$token = '0123456789abcdef' * 2
 $library = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\library").FullName
 New-Item -ItemType Directory -Force "$env:APPDATA\$id" | Out-Null
-@{ library = $library; phone = @{ enabled = $true; wifi = $false; token = '0123456789abcdef' * 2; port = $null } } |
+@{ library = $library; phone = @{ enabled = $true; wifi = $false; token = $token; port = $null } } |
     ConvertTo-Json | Set-Content "$env:APPDATA\$id\settings.json" -Encoding utf8
 $app = Start-Process "$dir\lumeteca.exe" -PassThru
 Test-That 'library index created' { Test-Path "$library\.lumeteca\index.sqlite" }
-Test-That 'iPhone page served' { (Invoke-WebRequest http://127.0.0.1:8430/ -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 }
+function Get-Status([string]$cookie) { curl.exe -s -o NUL -w '%{http_code}' --max-time 5 -H "Cookie: $cookie" http://127.0.0.1:8430/ }
+Test-That 'iPhone page refused without the key' { (Get-Status 'lumeteca=wrong') -eq '401' }
+Test-That 'iPhone page served with the key' { (Get-Status "lumeteca=$token") -eq '200' }
 Test-That 'start with Windows enabled' { (Get-AutoStart) -like '*lumeteca.exe*--server*' }
 Test-That 'app stays open' { -not $app.HasExited } 5
 
