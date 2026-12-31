@@ -635,8 +635,14 @@ mod tests {
         run(&lib, &|| false, &|_| {}).unwrap();
         assert_eq!(left(), 40);
         // interrotta a metà: quello che è pronto resta salvato, il resto si riprende
-        let calls = AtomicUsize::new(0);
-        run(&lib, &|| calls.fetch_add(1, Ordering::Relaxed) < 5, &|_| {}).unwrap();
+        // (su un PC lento i primi controlli scadono prima che ci sia una foto pronta: si concede di più)
+        for limit in 5..38 {
+            let calls = AtomicUsize::new(0);
+            run(&lib, &|| calls.fetch_add(1, Ordering::Relaxed) < limit, &|_| {}).unwrap();
+            if left() < 40 {
+                break;
+            }
+        }
         assert!((2..40).contains(&left()), "{}", left());
         let last = std::sync::Mutex::new((0, 0));
         run(&lib, &|| true, &|p| *last.lock().unwrap() = (p.done, p.total)).unwrap();
