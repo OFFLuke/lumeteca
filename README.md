@@ -55,7 +55,7 @@ Photos, faces, places and text stay on your PC. Lumeteca collects no statistics 
 
 ## Support the project
 
-Lumeteca is free and will stay complete for everyone. If you find it useful you can donate through [GitHub Sponsors](https://github.com/sponsors/OFFLuke). Donations are optional and unlock nothing.
+Lumeteca is free and will stay complete for everyone. If you find it useful you can donate on [Ko-fi](https://ko-fi.com/sickoo). Donations are optional and unlock nothing.
 
 ## Development
 
