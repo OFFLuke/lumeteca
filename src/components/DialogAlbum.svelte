@@ -7,24 +7,27 @@
   import { evalRules, type Rule, type RuleField, type Rules } from "../lib/search";
   import { app, SECTIONS, shown, type Section } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr, trError } from "../lib/i18n";
 
   let { kind, ids, edit, onclose }: { kind: 0 | 1 | 2; ids: number[]; edit?: Album; onclose: () => void } = $props();
 
-  const NOUN = ["album", "cartella", "album smart"];
-  const TEXT_OPS = { contains: "contiene", is: "è", not: "non è" };
+  const TITLES = edit
+    ? ([tr("Modifica album"), tr("Modifica cartella"), tr("Modifica album smart")] as const)
+    : ([tr("Nuovo album"), tr("Nuova cartella"), tr("Nuovo album smart")] as const);
+  const TEXT_OPS = { contains: tr("contiene"), is: tr("è"), not: tr("non è") };
   const FIELDS: Record<RuleField, { label: string; ops: Partial<Record<Rule["op"], string>>; value: string }> = {
-    person: { label: "Persona", ops: { is: "è", not: "non è" }, value: "" },
-    date: { label: "Data", ops: { is: "è", before: "è prima del", after: "è dopo il", between: "è tra" }, value: "" },
-    type: { label: "Tipo", ops: { is: "è", not: "non è" }, value: "videos" },
-    favorite: { label: "Preferito", ops: { is: "è" }, value: "1" },
-    edited: { label: "Modificata", ops: { is: "è" }, value: "1" },
-    name: { label: "Nome del file", ops: TEXT_OPS, value: "" },
-    title: { label: "Titolo", ops: TEXT_OPS, value: "" },
-    caption: { label: "Didascalia", ops: TEXT_OPS, value: "" },
-    keyword: { label: "Parola chiave", ops: TEXT_OPS, value: "" },
-    camera: { label: "Fotocamera", ops: TEXT_OPS, value: "" },
-    place: { label: "Luogo", ops: TEXT_OPS, value: "" },
-    text: { label: "Testo nella foto", ops: TEXT_OPS, value: "" },
+    person: { label: tr("Persona"), ops: { is: tr("è"), not: tr("non è") }, value: "" },
+    date: { label: tr("Data"), ops: { is: tr("è"), before: tr("è prima del"), after: tr("è dopo il"), between: tr("è tra") }, value: "" },
+    type: { label: tr("Tipo"), ops: { is: tr("è"), not: tr("non è") }, value: "videos" },
+    favorite: { label: tr("Preferito"), ops: { is: tr("è") }, value: "1" },
+    edited: { label: tr("Modificata|foto"), ops: { is: tr("è") }, value: "1" },
+    name: { label: tr("Nome del file"), ops: TEXT_OPS, value: "" },
+    title: { label: tr("Titolo"), ops: TEXT_OPS, value: "" },
+    caption: { label: tr("Didascalia"), ops: TEXT_OPS, value: "" },
+    keyword: { label: tr("Parola chiave"), ops: TEXT_OPS, value: "" },
+    camera: { label: tr("Fotocamera"), ops: TEXT_OPS, value: "" },
+    place: { label: tr("Luogo"), ops: TEXT_OPS, value: "" },
+    text: { label: tr("Testo nella foto"), ops: TEXT_OPS, value: "" },
   };
   const TYPES: Section[] = [
     "videos", "selfies", "screenshots", "panoramas", "portraits", "long-exposure", "timelapse", "slow-motion",
@@ -109,7 +112,7 @@
       }
       onclose();
     } catch (e) {
-      error = String(e);
+      error = trError(e);
       busy = false;
     }
   }
@@ -117,19 +120,19 @@
 
 <form onsubmit={save}>
   <h2 id="dialog-title">
-    {#if edit}Modifica {NOUN[kind]}{:else}{kind === 1 ? "Nuova" : "Nuovo"} {NOUN[kind]}{/if}
+    {TITLES[kind]}
   </h2>
-  {#if ids.length}<p>Conterrà {plural(ids.length, "elemento", "elementi")}.</p>{/if}
+  {#if ids.length}<p>{tr("Conterrà {0}.", plural(ids.length, "elemento", "elementi"))}</p>{/if}
   <label class="field">
-    Nome
+    {tr("Nome")}
     <!-- svelte-ignore a11y_autofocus -->
     <input bind:value={name} autofocus />
   </label>
   {#if folders.length}
     <label class="field">
-      Nella cartella
+      {tr("Nella cartella")}
       <select bind:value={parent}>
-        <option value={null}>Nessuna</option>
+        <option value={null}>{tr("Nessuna")}</option>
         {#each folders as f (f.id)}<option value={f.id}>{f.label}</option>{/each}
       </select>
     </label>
@@ -137,51 +140,51 @@
 
   {#if kind === 2}
     <div class="match">
-      Mostra le foto che rispettano
-      <select bind:value={rules.all} aria-label="Quante condizioni">
-        <option value={true}>tutte le condizioni</option>
-        <option value={false}>almeno una condizione</option>
+      {tr("Mostra le foto che rispettano")}
+      <select bind:value={rules.all} aria-label={tr("Quante condizioni")}>
+        <option value={true}>{tr("tutte le condizioni")}</option>
+        <option value={false}>{tr("almeno una condizione")}</option>
       </select>
     </div>
     {#each rules.rules as r, i}
-      <div class="rule" role="group" aria-label="Condizione {i + 1}">
+      <div class="rule" role="group" aria-label={tr("Condizione {0}", i + 1)}>
         <select
           value={r.field}
-          aria-label="Campo"
+          aria-label={tr("Campo")}
           onchange={(e) => setField(i, e.currentTarget.value as RuleField)}
         >
           {#each Object.entries(FIELDS) as [id, f]}<option value={id}>{f.label}</option>{/each}
         </select>
-        <select bind:value={r.op} aria-label="Confronto" disabled={Object.keys(FIELDS[r.field].ops).length === 1}>
+        <select bind:value={r.op} aria-label={tr("Confronto")} disabled={Object.keys(FIELDS[r.field].ops).length === 1}>
           {#each Object.entries(FIELDS[r.field].ops) as [id, label]}<option value={id}>{label}</option>{/each}
         </select>
         <div class="value">
           {#if r.field === "person"}
-            <select bind:value={r.value} aria-label="Persona">
-              <option value="" disabled>{persons.length ? "Scegli…" : "Nessuna persona con un nome"}</option>
+            <select bind:value={r.value} aria-label={tr("Persona")}>
+              <option value="" disabled>{persons.length ? tr("Scegli…") : tr("Nessuna persona con un nome")}</option>
               {#each persons as p (p.id)}<option value={String(p.id)}>{p.name}</option>{/each}
             </select>
           {:else if r.field === "type"}
-            <select bind:value={r.value} aria-label="Tipo">
+            <select bind:value={r.value} aria-label={tr("Tipo")}>
               {#each TYPES as t}<option value={t}>{SECTIONS[t].label}</option>{/each}
             </select>
           {:else if r.field === "favorite" || r.field === "edited"}
-            <select bind:value={r.value} aria-label="Valore">
-              <option value="1">sì</option>
-              <option value="0">no</option>
+            <select bind:value={r.value} aria-label={tr("Valore")}>
+              <option value="1">{tr("sì")}</option>
+              <option value="0">{tr("no")}</option>
             </select>
           {:else if r.field === "date"}
-            <input type="date" bind:value={r.value} aria-label="Data" />
-            {#if r.op === "between"}<input type="date" bind:value={r.value2} aria-label="Data finale" />{/if}
+            <input type="date" bind:value={r.value} aria-label={tr("Data")} />
+            {#if r.op === "between"}<input type="date" bind:value={r.value2} aria-label={tr("Data finale")} />{/if}
           {:else}
-            <input bind:value={r.value} aria-label="Testo" />
+            <input bind:value={r.value} aria-label={tr("Testo")} />
           {/if}
         </div>
         <button
           type="button"
           class="icon-btn"
-          title="Togli condizione"
-          aria-label="Togli condizione"
+          title={tr("Togli condizione")}
+          aria-label={tr("Togli condizione")}
           disabled={rules.rules.length === 1}
           onclick={() => rules.rules.splice(i, 1)}><Icon name="minus" size={15} /></button
         >
@@ -189,18 +192,18 @@
     {/each}
     <div class="foot">
       <button type="button" class="btn" onclick={() => rules.rules.push({ field: "keyword", op: "contains", value: "" })}>
-        <Icon name="plus" size={14} /> Condizione
+        <Icon name="plus" size={14} /> {tr("Condizione")}
       </button>
       <span role="status">
-        {matches === null ? "Completa le condizioni" : plural(matches, "elemento corrisponde", "elementi corrispondono")}
+        {matches === null ? tr("Completa le condizioni") : plural(matches, "elemento corrisponde", "elementi corrispondono")}
       </span>
     </div>
   {/if}
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <div class="actions">
-    <button type="button" class="btn" onclick={onclose}>Annulla</button>
-    <button class="btn primary" disabled={!valid || busy}>{edit ? "Salva" : "Crea"}</button>
+    <button type="button" class="btn" onclick={onclose}>{tr("Annulla")}</button>
+    <button class="btn primary" disabled={!valid || busy}>{edit ? tr("Salva") : tr("Crea")}</button>
   </div>
 </form>
 

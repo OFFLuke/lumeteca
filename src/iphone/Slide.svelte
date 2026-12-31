@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import { originalUrl, previewUrl, thumbUrl, type Asset } from "../lib/api";
   import Icon from "../components/Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let { a, active, playing = $bindable(false) }: { a: Asset; active: boolean; playing?: boolean } = $props();
 
@@ -59,7 +60,7 @@
   {#if big && !missing}
     <img
       src={previewUrl(a)}
-      alt={a.k ? "Fotogramma del video" : "Foto"}
+      alt={a.k ? tr("Fotogramma del video") : tr("Foto")}
       class:wait={!loaded}
       draggable="false"
       decoding="async"
@@ -69,11 +70,11 @@
   {/if}
   {#if failed}
     <div class="note">
-      <p>iPhone non riproduce questo formato.</p>
-      <a class="wide" href="/foto/scarica/{a.id}" download>Scarica il video</a>
+      <p>{tr("iPhone non riproduce questo formato.")}</p>
+      <a class="wide" href="/foto/scarica/{a.id}" download>{tr("Scarica il video")}</a>
     </div>
   {:else if a.k}
-    <button class="play" aria-label="Riproduci il video" onclick={play}><Icon name="play" size={34} fill /></button>
+    <button class="play" aria-label={tr("Riproduci il video")} onclick={play}><Icon name="play" size={34} fill /></button>
   {/if}
 {/if}
 

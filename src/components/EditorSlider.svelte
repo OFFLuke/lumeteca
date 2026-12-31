@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   // Cursore dell'editor: barra piena a partire dallo zero, doppio clic = zero.
   let {
     label,
@@ -27,7 +28,7 @@
   const to = $derived(Math.max(pct(0), pct(value)));
 </script>
 
-<label title="Doppio clic per azzerare" class:changed={value !== 0}>
+<label title={tr("Doppio clic per azzerare")} class:changed={value !== 0}>
   <span class="name">{label}</span>
   <span class="value">{format(value)}</span>
   <input

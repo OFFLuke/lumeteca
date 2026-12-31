@@ -1,5 +1,6 @@
 import { docs, docsVersion } from "../lib/docs.svelte";
 import { buildMemories, type Memory } from "../lib/memories";
+import { plural } from "../lib/i18n";
 import { today } from "../lib/search";
 import { app } from "../lib/state.svelte";
 import { library } from "./data.svelte";
@@ -24,6 +25,6 @@ export const openMemory = (m: Memory) =>
   nav.push({ kind: "grid", title: m.title, items: () => memories().find((x) => x.id === m.id)?.items ?? m.items });
 
 export const memorySub = (m: Memory) =>
-  [m.dates !== m.title && m.dates, `${m.items.length.toLocaleString("it-IT")} ${m.items.length === 1 ? "elemento" : "elementi"}`]
+  [m.dates !== m.title && m.dates, plural(m.items.length, "elemento", "elementi")]
     .filter(Boolean)
     .join(" · ");

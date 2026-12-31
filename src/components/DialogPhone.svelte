@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import { api, type PhoneStatus } from "../lib/api";
   import { qr } from "../lib/qr";
+  import { locale, tr, trError } from "../lib/i18n";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -32,12 +33,12 @@
   });
   const seen = $derived(
     status?.last_seen
-      ? new Date(status.last_seen * 1000).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+      ? new Date(status.last_seen * 1000).toLocaleString(locale, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
       : "",
   );
 
   const readable = (e: unknown) =>
-    /command .*not found/i.test(String(e)) ? "Questa versione di Lumeteca non ha ancora l'accesso da iPhone: chiudi e riapri l'app." : String(e);
+    /command .*not found/i.test(String(e)) ? tr("Questa versione di Lumeteca non ha ancora l'accesso da iPhone: chiudi e riapri l'app.") : trError(e);
 
   function show(s: PhoneStatus) {
     status = s;
@@ -116,12 +117,12 @@
       copied = true;
       setTimeout(() => (copied = false), 2000);
     } catch {
-      error = "Non riesco a copiare il link: inquadra il codice.";
+      error = tr("Non riesco a copiare il link: inquadra il codice.");
     }
   }
 </script>
 
-<h2 id="dialog-title">Foto su iPhone</h2>
+<h2 id="dialog-title">{tr("Foto su iPhone")}</h2>
 <button
   type="button"
   class="switch"
@@ -134,14 +135,14 @@
     apply();
   }}
 >
-  <span>Vedi le foto su iPhone</span>
+  <span>{tr("Vedi le foto su iPhone")}</span>
   <span class="track"></span>
 </button>
 
-<p class="note">Funziona quando iPhone e PC sono sulla stessa rete di casa. Il collegamento non è cifrato: attivalo solo su una rete di cui ti fidi.</p>
+<p class="note">{tr("Funziona quando iPhone e PC sono sulla stessa rete di casa. Il collegamento non è cifrato: attivalo solo su una rete di cui ti fidi.")}</p>
 
 {#if enabled && !busy && status?.enabled && !status.address && !status.error}
-  <p class="warn" role="status">Questo PC non è collegato alla rete di casa: collegalo e il codice comparirà qui.</p>
+  <p class="warn" role="status">{tr("Questo PC non è collegato alla rete di casa: collegalo e il codice comparirà qui.")}</p>
 {/if}
 {#if error || unread || status?.error}
   <p class="error" role="alert">{error || unread || status?.error}</p>
@@ -151,7 +152,7 @@
   <div class="connect" class:busy>
     <svg
       role="img"
-      aria-label="Codice QR da inquadrare con l'iPhone"
+      aria-label={tr("Codice QR da inquadrare con l'iPhone")}
       viewBox="-4 -4 {code.side} {code.side}"
       width={code.side * (code.side > 50 ? 3 : 4)}
       shape-rendering="crispEdges"
@@ -161,49 +162,53 @@
     </svg>
     <div>
       <ol>
-        <li>Inquadra il codice con la fotocamera dell'iPhone.</li>
-        <li>Tocca il link per aprire le foto in Safari.</li>
-        <li>Scegli Condividi → Aggiungi alla schermata Home.</li>
+        <li>{tr("Inquadra il codice con la fotocamera dell'iPhone.")}</li>
+        <li>{tr("Tocca il link per aprire le foto in Safari.")}</li>
+        <li>{tr("Scegli Condividi → Aggiungi alla schermata Home.")}</li>
       </ol>
-      <button type="button" class="btn" title="Il link contiene la chiave di accesso: non condividerlo" onclick={copy}>
-        <span aria-live="polite">{copied ? "Copiato" : "Copia link"}</span>
+      <button type="button" class="btn" title={tr("Il link contiene la chiave di accesso: non condividerlo")} onclick={copy}>
+        <span aria-live="polite">{copied ? tr("Copiato") : tr("Copia link")}</span>
       </button>
     </div>
   </div>
   <p class="note">
-    {#if status?.address}Indirizzo: <span class="address">{status.address}</span><br />{/if}
-    {#if seen}Ultimo accesso: {seen}{:else}Se Windows chiede di consentire a Lumeteca l'accesso alla rete, accetta. Se l'hai rifiutato, consenti Lumeteca sulle reti private nelle impostazioni del firewall.{/if}
+    {#if status?.address}{tr("Indirizzo:")} <span class="address">{status.address}</span><br />{/if}
+    {#if seen}
+      {tr("Ultimo accesso: {0}", seen)}
+    {:else}
+      {tr("Se Windows chiede di consentire a Lumeteca l'accesso alla rete, accetta. Se l'hai rifiutato, consenti Lumeteca sulle reti private nelle impostazioni del firewall.")}
+    {/if}
   </p>
 {:else if enabled && busy}
-  <p class="note" role="status">Attivazione…</p>
+  <p class="note" role="status">{tr("Attivazione…")}</p>
 {/if}
-<p class="note">Il PC dev'essere acceso, ma Lumeteca può restare chiusa: questo accesso parte da solo con Windows. Le foto nascoste ed eliminate non si vedono mai sul telefono.</p>
+<p class="note">{tr("Il PC dev'essere acceso, ma Lumeteca può restare chiusa: questo accesso parte da solo con Windows. Le foto nascoste ed eliminate non si vedono mai sul telefono.")}</p>
 
 {#if asking}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
     class="ask"
     role="group"
-    aria-label="Scollega tutti i telefoni"
+    aria-label={tr("Scollega tutti i telefoni")}
     onkeydown={(e) => {
       if (e.key !== "Escape") return;
       e.preventDefault(); // Esc annulla solo la domanda
       ask(false);
     }}
   >
-    <p>Per rivedere le foto, ogni telefono dovrà inquadrare il nuovo codice.</p>
+    <p>{tr("Per rivedere le foto, ogni telefono dovrà inquadrare il nuovo codice.")}</p>
     <div class="actions">
-      <button type="button" class="btn" bind:this={keepBtn} onclick={() => ask(false)}>Annulla</button>
-      <button type="button" class="btn danger" onclick={revoke}>{busy ? "Attendi…" : "Scollega tutti"}</button>
+      <button type="button" class="btn" bind:this={keepBtn} onclick={() => ask(false)}>{tr("Annulla")}</button>
+      <button type="button" class="btn danger" onclick={revoke}>{busy ? tr("Attendi…") : tr("Scollega tutti")}</button>
     </div>
   </div>
 {:else}
-  {#if revoked}<p class="note" role="status">Telefoni scollegati{url ? ": il codice qui sopra è nuovo" : ""}.</p>{/if}
+  {#if revoked}<p class="note" role="status">{url ? tr("Telefoni scollegati: il codice qui sopra è nuovo.") : tr("Telefoni scollegati.")}</p>{/if}
   <div class="actions">
     {#if status && (status.enabled || status.last_seen)}
-      <button type="button" class="btn revoke" bind:this={revokeBtn} onclick={() => ask(true)}>Scollega tutti i telefoni…</button>
+      <button type="button" class="btn revoke" bind:this={revokeBtn} onclick={() => ask(true)}>{tr("Scollega tutti i telefoni…")}</button>
     {/if}
-    <button type="button" class="btn primary" onclick={onclose}>Fine</button>
+    <button type="button" class="btn primary" onclick={onclose}>{tr("Fine")}</button>
   </div>
 {/if}
 

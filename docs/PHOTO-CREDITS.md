@@ -1,14 +1,16 @@
 # Photo credits
 
-The photos in the README screenshots come from [Unsplash](https://unsplash.com), through [Lorem Picsum](https://picsum.photos), and are used under the [Unsplash License](https://unsplash.com/license). They are not covered by Lumeteca's MIT licence and are not included in the app. Dates shown in the screenshots are made up. Thanks to:
+The photos in the README screenshots come from [Unsplash](https://unsplash.com), through [Lorem Picsum](https://picsum.photos), and are used under the [Unsplash License](https://unsplash.com/license). They are not covered by Lumeteca's MIT licence and are not included in the app. Dates, places, albums and the names given to people in the screenshots are made up. Thanks to:
 
+- 贝莉儿 NG: [photo](https://unsplash.com/photos/bviex5lwf3s)
 - Afroz Nawaf: [photo](https://unsplash.com/photos/dSyWD7oRns8)
 - Ales Krivec: [photo 1](https://unsplash.com/photos/hLxqYJspAkE), [photo 2](https://unsplash.com/photos/DgtRKZOOE0w)
 - Alexander Dimitrov: [photo](https://unsplash.com/photos/KGy1GFeKBu4)
+- Alexander Shustov: [photo](https://unsplash.com/photos/AHBiSKaENwc)
 - Alexey Topolyanskiy: [photo](https://unsplash.com/photos/-oWyJoSqBRM)
+- André Spieker: [photo](https://unsplash.com/photos/8wTPqxlnKM4)
 - Andrew Coelho: [photo](https://unsplash.com/photos/VB-w_3dnyvI)
 - Andrew Ridley: [photo](https://unsplash.com/photos/Kt5hRENuotI)
-- André Spieker: [photo](https://unsplash.com/photos/8wTPqxlnKM4)
 - Annie Spratt: [photo](https://unsplash.com/photos/8mqOw4DBBSg)
 - Anthony DELANOIX: [photo](https://unsplash.com/photos/vNAZubsDWMg)
 - Arvee Marie: [photo](https://unsplash.com/photos/YnfGtpt2gf4)
@@ -24,6 +26,7 @@ The photos in the README screenshots come from [Unsplash](https://unsplash.com),
 - E+N Photographies: [photo](https://unsplash.com/photos/GYumuBnTqKc)
 - Gabriel Santiago: [photo](https://unsplash.com/photos/qFabgklobRY)
 - Glen Carrie: [photo](https://unsplash.com/photos/FjjUVn_KHLU)
+- Gonzalo Poblete: [photo](https://unsplash.com/photos/C1tnzdAmPE8)
 - Jeff Sheldon: [photo](https://unsplash.com/photos/SdSc4sWVMRU)
 - Jeremy Bishop: [photo](https://unsplash.com/photos/l61smgU3Y7w)
 - Jonas Lavoie-Levesque: [photo](https://unsplash.com/photos/XnuFhviCGio)
@@ -31,7 +34,9 @@ The photos in the README screenshots come from [Unsplash](https://unsplash.com),
 - Joshua Hibbert: [photo](https://unsplash.com/photos/Pn6iimgM-wo)
 - kazuend: [photo](https://unsplash.com/photos/tsMVvBbpyGM)
 - Larry Chen: [photo](https://unsplash.com/photos/Nte-4RiRfwU)
+- Léa Dubedout: [photo](https://unsplash.com/photos/N6STB5KbRUU)
 - Leah Tardivel: [photo](https://unsplash.com/photos/v8-AqxWvb6A)
+- Lechon Kirb: [photo](https://unsplash.com/photos/yvx7LSZSzeo)
 - Leigh Kendell: [photo](https://unsplash.com/photos/-So60UAgCtU)
 - Levi Saunders: [photo](https://unsplash.com/photos/NUMlxTPsznM)
 - Linh Nguyen: [photo](https://unsplash.com/photos/agkblvPff5U)
@@ -47,6 +52,7 @@ The photos in the README screenshots come from [Unsplash](https://unsplash.com),
 - Paula Borowska: [photo](https://unsplash.com/photos/OM7CvKnhjfs)
 - Pineapples: [photo](https://unsplash.com/photos/t-W4_309hi8)
 - Rachel Davis: [photo](https://unsplash.com/photos/tn2rBnvIl9I)
+- Roksolana Zasiadko: [photo](https://unsplash.com/photos/LyeduBb2Auk)
 - Rula Sibai: [photo](https://unsplash.com/photos/nIkuMWT4Imc)
 - Samuel Scrimshaw: [photo](https://unsplash.com/photos/sseiVD2XsOk)
 - Samuel Zeller: [photo](https://unsplash.com/photos/9RqA6tnT0gA)
@@ -59,4 +65,3 @@ The photos in the README screenshots come from [Unsplash](https://unsplash.com),
 - veeterzy: [photo](https://unsplash.com/photos/OJJIaFZOeX4)
 - Webvilla: [photo](https://unsplash.com/photos/hv1MrBzGGNY)
 - Wolfgang Lutz: [photo](https://unsplash.com/photos/yOujaSETXlo)
-- 贝莉儿 NG: [photo](https://unsplash.com/photos/bviex5lwf3s)

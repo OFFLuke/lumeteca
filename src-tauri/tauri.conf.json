@@ -78,8 +78,12 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
+          "English",
           "Italian",
-          "English"
+          "Spanish",
+          "French",
+          "German",
+          "PortugueseBR"
         ],
         "displayLanguageSelector": false,
         "installerHooks": "installer.nsh"

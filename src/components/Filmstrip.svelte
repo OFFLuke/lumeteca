@@ -13,6 +13,7 @@
   import { F, thumbUrl, type Asset } from "../lib/api";
   import { dayLabel } from "../lib/format";
   import Icon from "./Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let { list, index = $bindable() }: { list: Asset[]; index: number } = $props();
 
@@ -257,7 +258,7 @@
     <button
       tabindex="-1"
       data-i={i}
-      aria-label={a.f & F.NODATE ? "Senza data" : dayLabel(a.t)}
+      aria-label={a.f & F.NODATE ? tr("Senza data") : dayLabel(a.t)}
       aria-current={i === index}
       style:transform="translateX({left(i)}px)"
       style:width="{wide(i)}px"

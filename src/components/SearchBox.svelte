@@ -5,10 +5,11 @@
   import { suggest, suggestionCandidates, type Suggestion } from "../lib/search";
   import { app, shown, type Section } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { num, tr } from "../lib/i18n";
 
   const DELAY = 150;
   const ICONS = { person: "people", place: "map", date: "calendar", type: "album", keyword: "tag" };
-  const KINDS = { person: "Persona", place: "Luogo", date: "Data", type: "Tipo", keyword: "Parola chiave" };
+  const KINDS = { person: tr("Persona"), place: tr("Luogo"), date: tr("Data"), type: tr("Tipo"), keyword: tr("Parola chiave") };
   const listId = "search-suggestions";
 
   let input: HTMLInputElement;
@@ -124,9 +125,9 @@
     bind:value={text}
     type="text"
     role="combobox"
-    placeholder="Cerca"
-    title="Cerca persone, luoghi, date, testi (Ctrl+F)"
-    aria-label="Cerca nella libreria"
+    placeholder={tr("Cerca")}
+    title={tr("Cerca persone, luoghi, date, testi (Ctrl+F)")}
+    aria-label={tr("Cerca nella libreria")}
     aria-autocomplete="list"
     aria-expanded={expanded}
     aria-controls={listId}
@@ -140,8 +141,8 @@
   {#if text}
     <button
       class="clear"
-      title="Svuota la ricerca"
-      aria-label="Svuota la ricerca"
+      title={tr("Svuota la ricerca")}
+      aria-label={tr("Svuota la ricerca")}
       onclick={() => {
         clear();
         input.focus();
@@ -151,7 +152,7 @@
     </button>
   {/if}
   <!-- il pulsante del mouse premuto non deve togliere il fuoco al campo -->
-  <div class="list" id={listId} role="listbox" aria-label="Suggerimenti" tabindex="-1" hidden={!expanded} onmousedown={(e) => e.preventDefault()}>
+  <div class="list" id={listId} role="listbox" aria-label={tr("Suggerimenti")} tabindex="-1" hidden={!expanded} onmousedown={(e) => e.preventDefault()}>
     {#each items as s, i (s.kind + s.query)}
       <!-- svelte-ignore a11y_click_events_have_key_events (la tastiera è gestita dal campo) -->
       <div
@@ -167,7 +168,7 @@
       >
         <Icon name={ICONS[s.kind]} size={15} />
         <span class="label">{s.label}</span>
-        <span class="count">{s.count.toLocaleString("it-IT")}</span>
+        <span class="count">{num(s.count)}</span>
       </div>
     {/each}
   </div>

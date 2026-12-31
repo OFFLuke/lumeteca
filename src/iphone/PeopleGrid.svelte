@@ -2,18 +2,19 @@
   import { faceUrl, type Person } from "../lib/api";
   import { plural } from "../lib/format";
   import { openPerson } from "./lists";
+  import { num, tr } from "../lib/i18n";
 
   let { persons, row = false }: { persons: Person[]; row?: boolean } = $props();
 </script>
 
 <div class="people" class:row>
   {#each persons as p (p.id)}
-    <button onclick={() => openPerson(p)} aria-label="{p.name ?? 'Persona senza nome'}, {plural(p.count, 'foto', 'foto')}">
+    <button onclick={() => openPerson(p)} aria-label={`${p.name ?? tr("Persona senza nome")}, ${plural(p.count, "foto|una", "foto|più")}`}>
       <span class="face">
         {#if p.cover != null}<img src={faceUrl(p.cover)} alt="" loading="lazy" decoding="async" draggable="false" />{/if}
       </span>
       {#if p.name}<strong>{p.name}</strong>{/if}
-      {#if !row}<small>{p.count.toLocaleString("it-IT")}</small>{/if}
+      {#if !row}<small>{num(p.count)}</small>{/if}
     </button>
   {/each}
 </div>

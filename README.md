@@ -5,9 +5,9 @@
 
 Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export, and turns it into a library you can browse. No account is needed and your original files stay where they are.
 
-> The app's interface is currently available in Italian only.
+> Available in English, Italian, Spanish, French, German and Brazilian Portuguese. The app follows the language of Windows; you can change it in **About and donations…**.
 
-![The Lumeteca library](docs/library.png)
+![The Lumeteca library](docs/library.jpg)
 
 ## Features
 
@@ -21,7 +21,36 @@ Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export
 - **Import and export** from a phone, card or folder.
 - **View your photos on an iPhone** in the browser, on your home network.
 
-![A photo open in the viewer](docs/viewer.png)
+## Screenshots
+
+| Viewer and photo details | Editor |
+| --- | --- |
+| ![Viewer and photo details](docs/viewer.jpg) | ![Editor](docs/editor.jpg) |
+
+| Filters | Crop and straighten |
+| --- | --- |
+| ![Filters](docs/filters.jpg) | ![Crop and straighten](docs/crop.jpg) |
+
+| People | Places |
+| --- | --- |
+| ![People](docs/people.jpg) | ![Places](docs/places.jpg) |
+
+| Memories | Months |
+| --- | --- |
+| ![Memories](docs/memories.jpg) | ![Months](docs/months.jpg) |
+
+| Search | Duplicates |
+| --- | --- |
+| ![Search](docs/search.jpg) | ![Duplicates](docs/duplicates.jpg) |
+
+On the iPhone, in the browser:
+
+<p>
+  <img src="docs/iphone-library.jpg" width="24%" alt="Library on the iPhone">
+  <img src="docs/iphone-viewer.jpg" width="24%" alt="A photo open on the iPhone">
+  <img src="docs/iphone-collections.jpg" width="24%" alt="Collections on the iPhone">
+  <img src="docs/iphone-search.jpg" width="24%" alt="Search on the iPhone">
+</p>
 
 ## Installation
 
@@ -41,13 +70,13 @@ You need 64-bit Windows 10 or 11. Administrator rights are not required.
 
 ## Viewing photos on an iPhone
 
-1. Open **iPhone…** in the sidebar and turn on **Vedi le foto su iPhone**. If Windows asks for network access, allow private networks.
+1. Open **iPhone…** in the sidebar and turn on **View your photos on iPhone**. If Windows asks for network access, allow private networks.
 2. With the iPhone on the same home network, scan the code with the camera.
 3. In Safari choose **Share → Add to Home Screen**.
 
-The PC must be on, but Lumeteca can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Scollega tutti i telefoni…** revokes the codes already used.
+The PC must be on, but Lumeteca can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Disconnect all phones…** revokes the codes already used.
 
-**Away from home?** Lumeteca only works on your home network and needs nothing else. If you also want your photos elsewhere without setting up a server, a private network app such as [Tailscale](https://tailscale.com) is one option. It is a separate service, not part of Lumeteca. With it running on both devices, press **Copia link** and, in the link, replace the PC's address with the one Tailscale gives it.
+**Away from home?** Lumeteca only works on your home network and needs nothing else. If you also want your photos elsewhere without setting up a server, a private network app such as [Tailscale](https://tailscale.com) is one option. It is a separate service, not part of Lumeteca. With it running on both devices, press **Copy link** and, in the link, replace the PC's address with the one Tailscale gives it.
 
 **The phone does not connect?** If you declined the Windows prompt, the firewall is blocking the app. Open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow Lumeteca on private networks. This change needs an administrator.
 

@@ -5,11 +5,12 @@ import { app, selected } from "./state.svelte";
 import { refreshDocs } from "./docs.svelte";
 import { refreshPersons } from "./people";
 import { evalRules } from "./search";
+import { tr, trError } from "./i18n";
 
 const photos = (n: number) => plural(n, "elemento", "elementi");
 
 export function fail(e: unknown) {
-  app.toast = { text: String(e) };
+  app.toast = { text: trError(e) };
 }
 
 /** Esegue un'azione mostrando l'eventuale errore. Restituisce se è riuscita. */
@@ -48,7 +49,7 @@ export async function setHidden(ids: number[], on: boolean) {
   release(ids);
   refreshPersons();
   app.toast = {
-    text: `${photos(ids.length)} ${on ? "nella sezione Nascoste" : "di nuovo in Libreria"}`,
+    text: on ? tr("{0} nella sezione Nascoste", photos(ids.length)) : tr("{0} di nuovo in Libreria", photos(ids.length)),
     undo: () => setHidden(ids, !on),
   };
 }
@@ -59,7 +60,7 @@ export async function trash(ids: number[]) {
   release(ids);
   refreshPersons();
   refreshDocs();
-  app.toast = { text: `${photos(ids.length)} in Eliminati di recente`, undo: () => restore(ids) };
+  app.toast = { text: tr("{0} in Eliminati di recente", photos(ids.length)), undo: () => restore(ids) };
 }
 
 export async function restore(ids: number[]) {
@@ -68,16 +69,16 @@ export async function restore(ids: number[]) {
   release(ids);
   refreshPersons();
   refreshDocs();
-  app.toast = { text: `${photos(ids.length)} di nuovo in Libreria` };
+  app.toast = { text: tr("{0} di nuovo in Libreria", photos(ids.length)) };
 }
 
 /** Chiede conferma, poi sposta i file nel Cestino di Windows. */
 export function purge(ids: number[]) {
   app.dialog = {
     kind: "confirm",
-    title: `Eliminare ${photos(ids.length)}?`,
-    text: "I file originali vengono spostati nel Cestino di Windows. Da lì si possono ancora recuperare finché non lo svuoti, ma preferiti, album e modifiche andranno persi.",
-    action: "Sposta nel Cestino",
+    title: tr("Eliminare {0}?", photos(ids.length)),
+    text: tr("I file originali vengono spostati nel Cestino di Windows. Da lì si possono ancora recuperare finché non lo svuoti, ma preferiti, album e modifiche andranno persi."),
+    action: tr("Sposta nel Cestino"),
     danger: true,
     run: async () => {
       const ok = await run(() => api.purge(ids));
@@ -88,7 +89,7 @@ export function purge(ids: number[]) {
       });
       release(ids);
       refreshPersons();
-      if (ok) app.toast = { text: `${photos(ids.length)} nel Cestino di Windows` };
+      if (ok) app.toast = { text: tr("{0} nel Cestino di Windows", photos(ids.length)) };
     },
   };
 }
@@ -102,18 +103,18 @@ export async function addToAlbum(album: number, ids: number[]) {
   await refreshAlbums();
   const name = app.albums.find((a) => a.id === album)?.name ?? "";
   release(ids);
-  app.toast = { text: `${photos(ids.length)} in “${name}”` };
+  app.toast = { text: tr("{0} in “{1}”", photos(ids.length), name) };
 }
 
 export async function removeFromAlbum(album: number, ids: number[]) {
   if (!(await run(() => api.albumRemove(album, ids)))) return;
   await refreshAlbums();
   release(ids);
-  app.toast = { text: `${plural(ids.length, "elemento tolto", "elementi tolti")} dall'album`, undo: () => addToAlbum(album, ids) };
+  app.toast = { text: tr("{0} dall'album", plural(ids.length, "elemento tolto", "elementi tolti")), undo: () => addToAlbum(album, ids) };
 }
 
 export async function copyFiles(ids: number[]) {
-  if (await run(() => api.copyFiles(ids))) app.toast = { text: `${photos(ids.length)} negli Appunti` };
+  if (await run(() => api.copyFiles(ids))) app.toast = { text: tr("{0} negli Appunti", photos(ids.length)) };
 }
 
 /** Ricarica una foto dopo una modifica: cambiano versione, dimensioni e flag. */
@@ -141,15 +142,14 @@ export function albumAssets(album: Album, assets: Asset[]): Asset[] {
 }
 
 export function deleteAlbum(album: Album) {
-  const what = album.kind === 1 ? "la cartella" : "l'album";
   app.dialog = {
     kind: "confirm",
-    title: `Eliminare ${what} “${album.name}”?`,
+    title: album.kind === 1 ? tr("Eliminare la cartella “{0}”?", album.name) : tr("Eliminare l'album “{0}”?", album.name),
     text:
       album.kind === 1
-        ? "Gli album che contiene salgono di un livello. Le foto restano in Libreria."
-        : "Le foto restano in Libreria.",
-    action: "Elimina",
+        ? tr("Gli album che contiene salgono di un livello. Le foto restano in Libreria.")
+        : tr("Le foto restano in Libreria."),
+    action: tr("Elimina"),
     danger: true,
     run: async () => {
       if (!(await run(() => api.deleteAlbum(album.id)))) return;
@@ -174,14 +174,14 @@ export async function importFiles(source: ImportSource | null, paths: string[]):
 /** File trascinati nella finestra da Esplora file. */
 export function importDropped(paths: string[]) {
   if (app.job) {
-    app.toast = { text: "Attendi la fine dell'operazione in corso, poi riprova" };
+    app.toast = { text: tr("Attendi la fine dell'operazione in corso, poi riprova") };
     return;
   }
   app.dialog = {
     kind: "confirm",
-    title: `Importare ${photos(paths.length)}?`,
-    text: "Foto e video vengono copiati nella libreria. Gli originali restano dove sono e quelli già presenti si saltano.",
-    action: "Importa",
+    title: tr("Importare {0}?", photos(paths.length)),
+    text: tr("Foto e video vengono copiati nella libreria. Gli originali restano dove sono e quelli già presenti si saltano."),
+    action: tr("Importa"),
     run: () => {
       // la copia può durare: il dialogo si chiude e l'avanzamento sta nella barra laterale
       run(async () => (app.toast = { text: await importFiles(null, paths) }));
@@ -200,8 +200,8 @@ export interface MenuEntry {
 export function photoActions(ids: number[]): MenuEntry[] {
   if (app.section === "trash") {
     return [
-      { label: "Recupera", icon: "restore", run: () => restore(ids) },
-      { label: "Elimina definitivamente…", icon: "trash", danger: true, run: () => purge(ids) },
+      { label: tr("Recupera"), icon: "restore", run: () => restore(ids) },
+      { label: tr("Elimina definitivamente…"), icon: "trash", danger: true, run: () => purge(ids) },
     ];
   }
   const set = new Set(ids);
@@ -209,23 +209,23 @@ export function photoActions(ids: number[]): MenuEntry[] {
   const album = app.section === "album" ? app.albums.find((a) => a.id === app.album) : undefined;
   const out: MenuEntry[] = [
     {
-      label: fav ? "Togli dai preferiti" : "Aggiungi ai preferiti",
+      label: fav ? tr("Togli dai preferiti") : tr("Aggiungi ai preferiti"),
       icon: "heart",
       run: () => setFavorites(ids, !fav),
     },
-    { label: "Aggiungi ad album…", icon: "album", run: () => (app.dialog = { kind: "add-to-album", ids }) },
-    { label: "Aggiungi parole chiave…", icon: "tag", run: () => (app.dialog = { kind: "keywords", ids }) },
-    { label: "Esporta…", icon: "export", run: () => (app.dialog = { kind: "export", ids }) },
-    { label: "Copia", icon: "copy", run: () => copyFiles(ids) },
+    { label: tr("Aggiungi ad album…"), icon: "album", run: () => (app.dialog = { kind: "add-to-album", ids }) },
+    { label: tr("Aggiungi parole chiave…"), icon: "tag", run: () => (app.dialog = { kind: "keywords", ids }) },
+    { label: tr("Esporta…"), icon: "export", run: () => (app.dialog = { kind: "export", ids }) },
+    { label: tr("Copia"), icon: "copy", run: () => copyFiles(ids) },
   ];
   if (album?.kind === 0) {
-    out.push({ label: "Togli dall'album", icon: "minus", run: () => removeFromAlbum(album.id, ids) });
+    out.push({ label: tr("Togli dall'album"), icon: "minus", run: () => removeFromAlbum(album.id, ids) });
   }
   out.push(
     app.section === "hidden"
-      ? { label: "Mostra in Libreria", icon: "eye", run: () => setHidden(ids, false) }
-      : { label: "Nascondi", icon: "hide", run: () => setHidden(ids, true) },
-    { label: "Elimina", icon: "trash", danger: true, run: () => trash(ids) },
+      ? { label: tr("Mostra in Libreria"), icon: "eye", run: () => setHidden(ids, false) }
+      : { label: tr("Nascondi"), icon: "hide", run: () => setHidden(ids, true) },
+    { label: tr("Elimina"), icon: "trash", danger: true, run: () => trash(ids) },
   );
   return out;
 }

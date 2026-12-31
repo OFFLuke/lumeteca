@@ -8,6 +8,7 @@
   import { library } from "./data.svelte";
   import Grid from "./Grid.svelte";
   import { insets } from "./insets.svelte";
+  import { num, tr } from "../lib/i18n";
 
   const ICONS = { person: "people", place: "map", date: "calendar", type: "album", keyword: "tag" };
 
@@ -50,11 +51,11 @@
   {#if results.length}
     {#key query}<Grid items={results} top={insets.safeTop + 100} bottom={insets.bottom} />{/key}
   {:else}
-    <div class="empty"><Icon name="search" size={40} /><p>Nessun risultato</p><span>Prova con un nome, un luogo, una data o una parola che compare nella foto.</span></div>
+    <div class="empty"><Icon name="search" size={40} /><p>{tr("Nessun risultato")}</p><span>{tr("Prova con un nome, un luogo, una data o una parola che compare nella foto.")}</span></div>
   {/if}
 {:else}
   <div class="scroller ideas">
-    <h1>Cerca</h1>
+    <h1>{tr("Cerca")}</h1>
     <div class="chips">
       {#each ideas as c (c.kind + c.text)}
         <button onclick={() => set(c.kind === "date" || c.kind === "type" || !/\s/.test(c.label) ? c.label : `"${c.label}"`)}>
@@ -83,14 +84,14 @@
       autocomplete="off"
       autocorrect="off"
       spellcheck="false"
-      placeholder="Persone, luoghi, date, testo…"
-      aria-label="Cerca nelle foto"
+      placeholder={tr("Persone, luoghi, date, testo…")}
+      aria-label={tr("Cerca nelle foto")}
       {oninput}
       onfocus={() => (focused = true)}
       onblur={() => (focused = false)}
     />
     {#if text}
-      <button type="button" aria-label="Cancella" onpointerdown={(e) => e.preventDefault()} onclick={() => { text = query = ""; input.focus(); }}>
+      <button type="button" aria-label={tr("Cancella")} onpointerdown={(e) => e.preventDefault()} onclick={() => { text = query = ""; input.focus(); }}>
         <Icon name="close" size={16} />
       </button>
     {/if}
@@ -102,7 +103,7 @@
         <li>
           <!-- il fuoco resta nel campo finché il tocco non è finito, altrimenti l'elenco sparisce prima -->
           <button onpointerdown={(e) => e.preventDefault()} onclick={() => set(h.query)}>
-            <Icon name={ICONS[h.kind]} size={18} /><span>{h.label}</span><small>{h.count.toLocaleString("it-IT")}</small>
+            <Icon name={ICONS[h.kind]} size={18} /><span>{h.label}</span><small>{num(h.count)}</small>
           </button>
         </li>
       {/each}

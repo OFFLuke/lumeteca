@@ -1,10 +1,11 @@
 import { mount } from "svelte";
 import "./app.css";
-import App from "./App.svelte";
+import { loadLanguage } from "./lib/i18n";
 
-const app = mount(App, { target: document.getElementById("app")! });
-
-export default app;
+// l'app si carica dopo i testi: diversi moduli li usano già all'avvio
+loadLanguage()
+  .then(() => import("./App.svelte"))
+  .then(({ default: App }) => mount(App, { target: document.getElementById("app")! }));
 
 // L'effetto Mica esiste da Windows 11 (platformVersion 13 o più): prima la finestra resterebbe
 // trasparente sul desktop, quindi le si dà uno sfondo pieno.

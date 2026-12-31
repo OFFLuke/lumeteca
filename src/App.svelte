@@ -29,12 +29,13 @@
   import Toast from "./components/Toast.svelte";
   import Viewer from "./components/Viewer.svelte";
   import Welcome from "./components/Welcome.svelte";
+  import { tr, trError } from "./lib/i18n";
 
   const VIEWS: { id: View; label: string }[] = [
-    { id: "years", label: "Anni" },
-    { id: "months", label: "Mesi" },
-    { id: "days", label: "Giorni" },
-    { id: "all", label: "Tutte le foto" },
+    { id: "years", label: tr("Anni") },
+    { id: "months", label: tr("Mesi") },
+    { id: "days", label: tr("Giorni") },
+    { id: "all", label: tr("Tutte le foto") },
   ];
 
   const album = $derived(app.section === "album" ? app.albums.find((a) => a.id === app.album) : undefined);
@@ -96,7 +97,7 @@
   }
 
   async function pickLibrary() {
-    const dir = await open({ directory: true, title: "Scegli la cartella della libreria" });
+    const dir = await open({ directory: true, title: tr("Scegli la cartella della libreria") });
     if (typeof dir !== "string") return;
     try {
       app.error = null;
@@ -107,7 +108,7 @@
       app.section = "library";
       await refresh();
     } catch (e) {
-      app.error = String(e);
+      app.error = trError(e);
     }
   }
 
@@ -148,7 +149,7 @@
       listen<Progress>("scan-progress", (e) => (app.progress = e.payload)),
       listen("library-updated", () => refresh()),
       listen<string>("scan-error", (e) => {
-        app.error = e.payload;
+        app.error = trError(e.payload);
         fail(e.payload);
       }),
       listen<FaceProgress>("faces-progress", (e) => (app.faceProgress = e.payload)),
@@ -195,12 +196,16 @@
         {:else if items.length === 0}
           <div class="empty">
             {#if app.progress && app.progress.phase !== "done"}
-              <p>Analisi della libreria in corso…</p>
+              <p>{tr("Analisi della libreria in corso…")}</p>
             {:else}
               <p>
-                {#if app.section === "search"}Nessun risultato per “{app.query}”.
-                {:else if album?.kind === 0}Album vuoto. Seleziona le foto e scegli “Aggiungi ad album”.
-                {:else}Nessun elemento in “{title}”.{/if}
+                {#if app.section === "search"}
+            {tr("Nessun risultato per “{0}”.", app.query)}
+                {:else if album?.kind === 0}
+            {tr("Album vuoto. Seleziona le foto e scegli “Aggiungi ad album”.")}
+                {:else}
+            {tr("Nessun elemento in “{0}”.", title)}
+          {/if}
               </p>
             {/if}
           </div>
@@ -215,12 +220,12 @@
 
       <div class="toolbar" class:two={twoRows}>
         {#if person}
-          <button class="icon-btn" title="Tutte le persone" aria-label="Tutte le persone" onclick={closePerson}><Icon name="back" size={17} /></button>
+          <button class="icon-btn" title={tr("Tutte le persone")} aria-label={tr("Tutte le persone")} onclick={closePerson}><Icon name="back" size={17} /></button>
           <input
             class="person-name"
             value={person.name ?? ""}
-            placeholder="Aggiungi nome"
-            aria-label="Nome della persona"
+            placeholder={tr("Aggiungi nome")}
+            aria-label={tr("Nome della persona")}
             onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             onchange={(e) => renamePerson(person.id, e.currentTarget.value)}
           />
@@ -228,7 +233,7 @@
           <h1 {title}>{title}</h1>
         {/if}
         {#if app.section === "library"}
-          <div class="segmented" role="tablist" aria-label="Vista">
+          <div class="segmented" role="tablist" aria-label={tr("Vista")}>
             {#each VIEWS as v}
               <button role="tab" aria-selected={app.view === v.id} class:on={app.view === v.id} onclick={() => (app.view = v.id)}>{v.label}</button>
             {/each}
@@ -243,7 +248,7 @@
             aria-pressed={app.selecting}
             onclick={() => (app.selecting ? clearSelection() : (app.selecting = true))}
           >
-            {app.selecting ? "Fine" : "Seleziona"}
+            {app.selecting ? tr("Fine") : tr("Seleziona")}
           </button>
         {/if}
         {#if view === "all" && grid}
@@ -251,24 +256,24 @@
           <button
             class="icon-btn"
             class:on={app.aspect}
-            title={app.aspect ? "Mostra quadrati" : "Mostra proporzioni originali"}
-            aria-label={app.aspect ? "Mostra quadrati" : "Mostra proporzioni originali"}
+            title={app.aspect ? tr("Mostra quadrati") : tr("Mostra proporzioni originali")}
+            aria-label={app.aspect ? tr("Mostra quadrati") : tr("Mostra proporzioni originali")}
             onclick={() => { app.aspect = !app.aspect; saveFlag("foto.aspect", app.aspect); }}
           >
             <Icon name={app.aspect ? "aspect" : "square"} size={16} />
           </button>
           <div class="zoom">
-            <button class="icon-btn" title="Riduci" aria-label="Riduci" onclick={() => (app.zoom = Math.max(0, app.zoom - 1))}><Icon name="minus" size={15} /></button>
-            {#if slider}<input type="range" min="0" max={ZOOM_TILES.length - 1} bind:value={app.zoom} aria-label="Zoom" />{/if}
-            <button class="icon-btn" title="Ingrandisci" aria-label="Ingrandisci" onclick={() => (app.zoom = Math.min(ZOOM_TILES.length - 1, app.zoom + 1))}><Icon name="plus" size={15} /></button>
+            <button class="icon-btn" title={tr("Riduci")} aria-label={tr("Riduci")} onclick={() => (app.zoom = Math.max(0, app.zoom - 1))}><Icon name="minus" size={15} /></button>
+            {#if slider}<input type="range" min="0" max={ZOOM_TILES.length - 1} bind:value={app.zoom} aria-label={tr("Zoom")} />{/if}
+            <button class="icon-btn" title={tr("Ingrandisci")} aria-label={tr("Ingrandisci")} onclick={() => (app.zoom = Math.min(ZOOM_TILES.length - 1, app.zoom + 1))}><Icon name="plus" size={15} /></button>
           </div>
           </div>
         {/if}
       </div>
       {#if app.section === "trash" && items.length}
         <div class="note">
-          <span>I file restano sul disco finché non li elimini definitivamente.</span>
-          <button class="btn" onclick={() => purge(items.map((a) => a.id))}>Elimina tutto…</button>
+          <span>{tr("I file restano sul disco finché non li elimini definitivamente.")}</span>
+          <button class="btn" onclick={() => purge(items.map((a) => a.id))}>{tr("Elimina tutto…")}</button>
         </div>
       {/if}
       {#if grid && inSelection()}<SelectionBar />{/if}
@@ -288,7 +293,7 @@
   {#if app.menu}
     <ContextMenu x={app.menu.x} y={app.menu.y} entries={photoActions(app.menu.ids)} onclose={() => (app.menu = null)} />
   {/if}
-  {#if dropping}<div class="drop">Rilascia per importare</div>{/if}
+  {#if dropping}<div class="drop">{tr("Rilascia per importare")}</div>{/if}
   <Dialogs />
   <Toast />
 {/if}

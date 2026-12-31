@@ -17,12 +17,13 @@
   import PeopleGrid from "./PeopleGrid.svelte";
   import Search from "./Search.svelte";
   import Viewer from "./Viewer.svelte";
+  import { tr } from "../lib/i18n";
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "library", label: "Libreria", icon: "library" },
-    { id: "collections", label: "Raccolte", icon: "album" },
-    { id: "map", label: "Mappa", icon: "map" },
-    { id: "search", label: "Cerca", icon: "search" },
+    { id: "library", label: tr("Libreria"), icon: "library" },
+    { id: "collections", label: tr("Raccolte"), icon: "album" },
+    { id: "map", label: tr("Mappa"), icon: "map" },
+    { id: "search", label: tr("Cerca"), icon: "search" },
   ];
 
   /** le schede già visitate restano pronte, con il loro scorrimento */
@@ -45,24 +46,24 @@
 {#if data.status === "locked"}
   <main class="empty">
     <Icon name="screenshots" size={52} />
-    <h1>Collega l'iPhone</h1>
-    <span>In Lumeteca sul PC apri “iPhone…” e inquadra il codice QR con la Fotocamera.</span>
-    <button class="wide soft" onclick={load} disabled={data.busy}>Riprova</button>
+    <h1>{tr("Collega l'iPhone")}</h1>
+    <span>{tr("In Lumeteca sul PC apri “iPhone…” e inquadra il codice QR con la Fotocamera.")}</span>
+    <button class="wide soft" onclick={load} disabled={data.busy}>{tr("Riprova")}</button>
   </main>
 {:else if !data.loaded}
   <main class="empty">
     {#if data.status === "offline"}
       <Icon name="cloud" size={52} />
-      <h1>PC non raggiungibile</h1>
+      <h1>{tr("PC non raggiungibile")}</h1>
       <ul>
-        <li>Il PC è acceso e non in sospensione</li>
-        <li>L'accesso da iPhone è attivo in Lumeteca</li>
-        <li>L'iPhone è sul Wi-Fi di casa</li>
+        <li>{tr("Il PC è acceso e non in sospensione")}</li>
+        <li>{tr("L'accesso da iPhone è attivo in Lumeteca")}</li>
+        <li>{tr("L'iPhone è sul Wi-Fi di casa")}</li>
       </ul>
-      <button class="wide" onclick={load} disabled={data.busy}>{data.busy ? "Provo…" : "Riprova"}</button>
+      <button class="wide" onclick={load} disabled={data.busy}>{data.busy ? tr("Provo…") : tr("Riprova")}</button>
     {:else}
       <div class="spin"></div>
-      <span role="status">Carico la libreria…</span>
+      <span role="status">{tr("Carico la libreria…")}</span>
     {/if}
   </main>
 {:else}
@@ -80,7 +81,7 @@
   {/each}
 
   {#if !viewing || nav.stack.length}
-    <nav aria-label="Sezioni" inert={viewing}>
+    <nav aria-label={tr("Sezioni")} inert={viewing}>
       {#each TABS as t (t.id)}
         <button class:on={nav.tab === t.id} aria-current={nav.tab === t.id ? "page" : undefined} onclick={() => nav.goTab(t.id)}>
           <Icon name={t.icon} size={23} />{t.label}
@@ -110,20 +111,20 @@
           bottom={insets.bottom}
           onpick={(n) => openMemory(list[n])}
         />
-        <Head title="Ricordi" />
+        <Head title={tr("Ricordi")} />
       {:else}
         <div class="scroller page">
           {#if s.kind === "people"}<PeopleGrid persons={app.persons} />{:else}<AlbumGrid albums={childrenOf(s.id)} />{/if}
         </div>
-        <Head title={s.kind === "people" ? "Persone" : (app.albums.find((a) => a.id === s.id)?.name ?? "Cartella")} />
+        <Head title={s.kind === "people" ? tr("Persone") : (app.albums.find((a) => a.id === s.id)?.name ?? tr("Cartella"))} />
       {/if}
     </main>
   {/each}
 
   {#if data.status === "offline"}
     <div class="banner" role="alert">
-      <span>PC non raggiungibile</span>
-      <button onclick={load} disabled={data.busy}>{data.busy ? "Provo…" : "Riprova"}</button>
+      <span>{tr("PC non raggiungibile")}</span>
+      <button onclick={load} disabled={data.busy}>{data.busy ? tr("Provo…") : tr("Riprova")}</button>
     </div>
   {/if}
 {/if}

@@ -12,6 +12,7 @@
   import { F, originalUrl, previewUrl, type Asset } from "../lib/api";
   import { app } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let { list, index }: { list: Asset[]; index: number } = $props();
 
@@ -77,7 +78,7 @@
     }
     // fine del giro andando avanti, oppure nulla che si possa mostrare
     if (!slide) {
-      app.toast = { text: "Nessun elemento da mostrare nella presentazione" };
+      app.toast = { text: tr("Nessun elemento da mostrare nella presentazione") };
       close();
     } else if (dir === 1) close();
   }
@@ -195,7 +196,7 @@
   tabindex="-1"
   role="dialog"
   aria-modal="true"
-  aria-label="Presentazione"
+  aria-label={tr("Presentazione")}
   onmousemove={onMove}
 >
   {#each slide ? [slide] : [] as s (s.key)}
@@ -219,22 +220,22 @@
   {/each}
 
   <div class="bar" inert={!controls}>
-    <button class="ctl" title="Precedente (←)" aria-label="Precedente" onclick={() => step(-1)}><Icon name="left" /></button>
-    <button class="ctl" title={playing ? "Pausa (Spazio)" : "Riproduci (Spazio)"} aria-label={playing ? "Pausa" : "Riproduci"} onclick={() => (playing = !playing)}>
+    <button class="ctl" title={tr("Precedente (←)")} aria-label={tr("Precedente")} onclick={() => step(-1)}><Icon name="left" /></button>
+    <button class="ctl" title={playing ? tr("Pausa (Spazio)") : tr("Riproduci (Spazio)")} aria-label={playing ? tr("Pausa") : tr("Riproduci")} onclick={() => (playing = !playing)}>
       <Icon name={playing ? "pause" : "play"} />
     </button>
-    <button class="ctl" title="Successiva (→)" aria-label="Successiva" onclick={() => step(1)}><Icon name="right" /></button>
+    <button class="ctl" title={tr("Successiva (→)")} aria-label={tr("Successiva")} onclick={() => step(1)}><Icon name="right" /></button>
     <span class="sep"></span>
-    <div class="speeds" role="group" aria-label="Durata di ogni foto">
+    <div class="speeds" role="group" aria-label={tr("Durata di ogni foto")}>
       {#each SPEEDS as v}
-        <button class:on={seconds === v} aria-pressed={seconds === v} title="{v} secondi per foto" onclick={() => (seconds = lastSeconds = v)}>{v} s</button>
+        <button class:on={seconds === v} aria-pressed={seconds === v} title={tr("{0} secondi per foto", v)} onclick={() => (seconds = lastSeconds = v)}>{v} s</button>
       {/each}
     </div>
-    <button class="ctl" class:on={repeat} aria-pressed={repeat} title="Ripeti" aria-label="Ripeti" onclick={() => (repeat = lastRepeat = !repeat)}>
+    <button class="ctl" class:on={repeat} aria-pressed={repeat} title={tr("Ripeti|presentazione")} aria-label={tr("Ripeti|presentazione")} onclick={() => (repeat = lastRepeat = !repeat)}>
       <Icon name="refresh" />
     </button>
     <span class="sep"></span>
-    <button class="ctl" title="Chiudi (Esc)" aria-label="Chiudi" onclick={close}><Icon name="close" /></button>
+    <button class="ctl" title={tr("Chiudi (Esc)")} aria-label={tr("Chiudi")} onclick={close}><Icon name="close" /></button>
   </div>
 </div>
 

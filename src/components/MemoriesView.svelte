@@ -9,15 +9,16 @@
   import GridAll from "./GridAll.svelte";
   import Icon from "./Icon.svelte";
   import Thumb from "./Thumb.svelte";
+  import { tr } from "../lib/i18n";
 
   let { onopen }: { onopen: (list: Asset[], index: number) => void } = $props();
 
   const SECTIONS: { kind: MemoryKind; title: string }[] = [
-    { kind: "today", title: "In questo giorno" },
-    { kind: "trip", title: "Viaggi" },
-    { kind: "event", title: "Giornate" },
-    { kind: "year", title: "Il meglio di ogni anno" },
-    { kind: "person", title: "Persone" },
+    { kind: "today", title: tr("In questo giorno") },
+    { kind: "trip", title: tr("Viaggi") },
+    { kind: "event", title: tr("Giornate") },
+    { kind: "year", title: tr("Il meglio di ogni anno") },
+    { kind: "person", title: tr("Persone") },
   ];
   const FIRST = 6;
   const MORE = 24;
@@ -56,7 +57,7 @@
       <GridAll items={current.items} onopen={(i) => onopen(current.items, i)} />
     {/key}
     <div class="head">
-      <button class="icon-btn" title="Tutti i ricordi" aria-label="Tutti i ricordi" onclick={() => (openId = null)}>
+      <button class="icon-btn" title={tr("Tutti i ricordi")} aria-label={tr("Tutti i ricordi")} onclick={() => (openId = null)}>
         <Icon name="back" size={17} />
       </button>
       <h2>{current.title}</h2>
@@ -65,7 +66,7 @@
         {plural(current.items.length, "elemento", "elementi")}
       </span>
       <button class="btn primary" onclick={() => (app.slideshow = { list: current.items, index: 0 })}>
-        <Icon name="play" size={13} fill /> Riproduci
+        <Icon name="play" size={13} fill /> {tr("Riproduci")}
       </button>
     </div>
   </div>
@@ -92,7 +93,7 @@
         </div>
         {#if g.list.length > limit}
           <button class="btn more" onclick={() => (limits[g.kind] = limit + MORE)}>
-            Mostra altri {Math.min(MORE, g.list.length - limit)}
+            {tr("Mostra altri {0}", Math.min(MORE, g.list.length - limit))}
           </button>
         {/if}
       </section>
@@ -101,8 +102,8 @@
 {:else}
   <div class="empty">
     <Icon name="memories" size={44} />
-    <p>Nessun ricordo</p>
-    <span>I ricordi nascono dalle foto con una data: viaggi, giornate con molti scatti, anniversari e persone con un nome.</span>
+    <p>{tr("Nessun ricordo")}</p>
+    <span>{tr("I ricordi nascono dalle foto con una data: viaggi, giornate con molti scatti, anniversari e persone con un nome.")}</span>
   </div>
 {/if}
 

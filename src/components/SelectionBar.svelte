@@ -4,11 +4,12 @@
   import { plural } from "../lib/format";
   import { selected } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   const entries = $derived(photoActions([...selected]));
 </script>
 
-<div class="bar" role="toolbar" aria-label="Azioni sulla selezione">
+<div class="bar" role="toolbar" aria-label={tr("Azioni sulla selezione")}>
   {#if selected.size}
     <span class="count" aria-live="polite">{plural(selected.size, "selezionato", "selezionati")}</span>
     {#each entries as entry}
@@ -16,11 +17,11 @@
         <Icon name={entry.icon} size={17} />
       </button>
     {/each}
-    <button class="icon-btn" title="Annulla selezione (Esc)" aria-label="Annulla selezione" onclick={clearSelection}>
+    <button class="icon-btn" title={tr("Annulla selezione (Esc)")} aria-label={tr("Annulla selezione")} onclick={clearSelection}>
       <Icon name="close" size={15} />
     </button>
   {:else}
-    <span class="count hint">Fai clic sulle foto da selezionare</span>
+    <span class="count hint">{tr("Fai clic sulle foto da selezionare")}</span>
   {/if}
 </div>
 

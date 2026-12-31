@@ -10,6 +10,7 @@
   import { app, shown } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
   import Thumb from "./Thumb.svelte";
+  import { num, tr } from "../lib/i18n";
 
   let { onopen }: { onopen: (list: Asset[], index: number) => void } = $props();
 
@@ -86,7 +87,7 @@
 
   function notDuplicates(g: Group) {
     setIgnored(g.key, true);
-    app.toast = { text: "Il gruppo non comparirà più tra i duplicati", undo: () => setIgnored(g.key, false) };
+    app.toast = { text: tr("Il gruppo non comparirà più tra i duplicati"), undo: () => setIgnored(g.key, false) };
   }
 
   const keepOf = (g: Group) => g.list.find((a) => a.id === chosen.get(g.key)) ?? g.list[0];
@@ -123,7 +124,7 @@
       refreshPersons();
       await run(() => Promise.all([refreshAlbums(), refreshDocs()]));
       app.toast = {
-        text: `${plural(gone.length, "copia", "copie")} in Eliminati di recente`,
+        text: tr("{0} in Eliminati di recente", plural(gone.length, "copia", "copie")),
         undo: async () => {
           await restore(gone);
           await run(refreshDocs);
@@ -137,9 +138,9 @@
     const list = groups;
     app.dialog = {
       kind: "confirm",
-      title: `Unire ${plural(list.length, "gruppo", "gruppi")} di duplicati?`,
-      text: `Di ogni gruppo resta la foto indicata come “Da tenere”, che riceve album, preferito e testi delle altre. ${plural(extra, "copia va", "copie vanno")} in Eliminati di recente, da dove si possono recuperare.`,
-      action: "Unisci tutti",
+      title: tr("Unire {0} di duplicati?", plural(list.length, "gruppo", "gruppi")),
+      text: tr("Di ogni gruppo resta la foto indicata come “Da tenere”, che riceve album, preferito e testi delle altre. {0} in Eliminati di recente, da dove si possono recuperare.", plural(extra, "copia va", "copie vanno")),
+      action: tr("Unisci tutti"),
       run: () => merge(list),
     };
   }
@@ -170,38 +171,37 @@
   {#if error && !raw}
     <div class="empty">
       <Icon name="duplicates" size={44} />
-      <p>Impossibile leggere i duplicati</p>
+      <p>{tr("Impossibile leggere i duplicati")}</p>
       <span>{error}</span>
-      <button class="btn" onclick={load}>Riprova</button>
+      <button class="btn" onclick={load}>{tr("Riprova")}</button>
     </div>
   {:else if !raw}
-    <div class="empty" role="status"><p>Ricerca dei duplicati…</p></div>
+    <div class="empty" role="status"><p>{tr("Ricerca dei duplicati…")}</p></div>
   {:else if !groups.length}
     <div class="empty">
       <Icon name="duplicates" size={44} />
       {#if running}
-        <p>Analisi delle foto in corso…</p>
-        <span>{app.analysis?.done.toLocaleString("it-IT")} di {app.analysis?.total.toLocaleString("it-IT")} foto analizzate</span>
+        <p>{tr("Analisi delle foto in corso…")}</p>
+        <span>{tr("{0} di {1} foto analizzate", num(app.analysis?.done ?? 0), num(app.analysis?.total ?? 0))}</span>
       {:else}
-        <p>Nessun duplicato</p>
-        <span>Le foto uguali o quasi uguali compaiono qui dopo l'analisi della libreria.</span>
+        <p>{tr("Nessun duplicato")}</p>
+        <span>{tr("Le foto uguali o quasi uguali compaiono qui dopo l'analisi della libreria.")}</span>
       {/if}
     </div>
   {:else}
     <div class="intro">
       <p>
-        Unendo un gruppo resta solo la foto da tenere, con album, preferito e testi delle altre.
-        Le copie vanno in Eliminati di recente.
+        {tr("Unendo un gruppo resta solo la foto da tenere, con album, preferito e testi delle altre. Le copie vanno in Eliminati di recente.")}
         {#if running}
-          <br />Analisi in corso: {app.analysis?.done.toLocaleString("it-IT")} di {app.analysis?.total.toLocaleString("it-IT")} foto.
+          <br />{tr("Analisi in corso: {0} di {1} foto.", num(app.analysis?.done ?? 0), num(app.analysis?.total ?? 0))}
         {/if}
       </p>
-      <span role="status">{busy ? `Unione in corso… ${merged.toLocaleString("it-IT")}` : plural(groups.length, "gruppo", "gruppi")}</span>
-      <button class="btn" disabled={busy} onclick={mergeAll}>Unisci tutti</button>
+      <span role="status">{busy ? tr("Unione in corso… {0}", num(merged)) : plural(groups.length, "gruppo", "gruppi")}</span>
+      <button class="btn" disabled={busy} onclick={mergeAll}>{tr("Unisci tutti")}</button>
     </div>
     {#each groups.slice(0, limit) as g (g.key)}
       {@const keep = keepOf(g)}
-      <section aria-label="Gruppo di {g.list.length} foto simili" use:near={() => loadDetails(g)}>
+      <section aria-label={tr("Gruppo di {0} foto simili", g.list.length)} use:near={() => loadDetails(g)}>
         <div class="photos">
           {#each g.list as a, i (a.id)}
             {@const d = details.get(a.id)}
@@ -216,17 +216,17 @@
                   disabled={busy}
                   onchange={() => chosen.set(g.key, a.id)}
                 />
-                {a === keep ? "Da tenere" : "Tieni questa"}
+                {a === keep ? tr("Da tenere") : tr("Tieni questa")}
               </label>
               <span class="name" title={name}>{name}</span>
-              <span>{a.w} × {a.h}{#if d}&nbsp;· {bytes(d.size)}{/if}</span>
-              <span>{a.f & F.NODATE ? "Senza data" : `${dayLabel(a.t)}, ${timeLabel(a.t)}`}</span>
+              <span>{`${a.w} × ${a.h}`}{#if d}&nbsp;· {bytes(d.size)}{/if}</span>
+              <span>{a.f & F.NODATE ? tr("Senza data") : `${dayLabel(a.t)}, ${timeLabel(a.t)}`}</span>
             </div>
           {/each}
         </div>
         <div class="actions">
-          <button class="btn" disabled={busy} onclick={() => notDuplicates(g)}>Non sono duplicati</button>
-          <button class="btn primary" disabled={busy} onclick={() => merge([g])}>Unisci</button>
+          <button class="btn" disabled={busy} onclick={() => notDuplicates(g)}>{tr("Non sono duplicati")}</button>
+          <button class="btn primary" disabled={busy} onclick={() => merge([g])}>{tr("Unisci")}</button>
         </div>
       </section>
     {/each}

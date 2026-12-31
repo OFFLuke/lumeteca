@@ -3,6 +3,7 @@
   import type { Snippet } from "svelte";
   import { fade, fly } from "svelte/transition";
   import Icon from "../components/Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props();
 
@@ -37,7 +38,7 @@
       onpointercancel={up}
     >
       <h2>{title}</h2>
-      <button aria-label="Chiudi" onclick={onclose}><Icon name="close" size={18} /></button>
+      <button aria-label={tr("Chiudi")} onclick={onclose}><Icon name="close" size={18} /></button>
     </div>
     <div class="body">{@render children()}</div>
   </div>

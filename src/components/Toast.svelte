@@ -2,6 +2,7 @@
   // Messaggio breve in basso, con l'eventuale Annulla.
   import { run } from "../lib/actions";
   import { app } from "../lib/state.svelte";
+  import { tr } from "../lib/i18n";
 
   const SECONDS = 6;
   // col puntatore o il fuoco sopra non sparisce: c'è il tempo di premere Annulla
@@ -36,7 +37,7 @@
       onfocusout={() => (held = false)}
     >
       <span>{app.toast.text}</span>
-      {#if app.toast.undo}<button onclick={undo}>Annulla</button>{/if}
+      {#if app.toast.undo}<button onclick={undo}>{tr("Annulla|azione")}</button>{/if}
     </div>
   {/if}
 </div>

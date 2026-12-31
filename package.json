@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "node scripts/i18n.mjs && svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
     "licenses": "node scripts/licenses.mjs",
     "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1"

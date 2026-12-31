@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { locale, tr } from "./i18n";
 
 /** Elemento compatto della libreria (vedi `AssetLite` in Rust). */
 export interface Asset {

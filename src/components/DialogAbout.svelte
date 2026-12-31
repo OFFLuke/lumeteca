@@ -2,6 +2,8 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { api } from "../lib/api";
   import { DONATIONS_OPEN, KOFI_OPEN, SPONSORS_OPEN } from "../lib/donations";
+  import { chooseLanguage, chosenLanguage, LANGUAGES, tr, trError, type Language } from "../lib/i18n";
+  import { app } from "../lib/state.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -14,7 +16,7 @@
     try {
       await api.openLink(what);
     } catch (e) {
-      error = String(e);
+      error = trError(e);
     }
   }
 </script>
@@ -23,30 +25,38 @@
   <img src="/logo.png" alt="" width="56" height="56" />
   <div>
     <h2 id="dialog-title">Lumeteca</h2>
-    <span>{version ? `Versione ${version}` : ""}</span>
+    <span>{version ? tr("Versione {0}", version) : ""}</span>
   </div>
 </div>
-<p>Gratuita e con codice aperto. Le foto restano sul tuo PC: niente account, pubblicità o raccolta di dati.</p>
+<p>{tr("Gratuita e con codice aperto. Le foto restano sul tuo PC: niente account, pubblicità o raccolta di dati.")}</p>
 <div class="links">
-  <button type="button" class="btn" onclick={() => open("project")}>Sito del progetto</button>
-  <button type="button" class="btn" onclick={() => open("issues")}>Segnala un problema</button>
-  <button type="button" class="btn" onclick={() => open("licenses")}>Licenze</button>
+  <button type="button" class="btn" onclick={() => open("project")}>{tr("Sito del progetto")}</button>
+  <button type="button" class="btn" onclick={() => open("issues")}>{tr("Segnala un problema")}</button>
+  <button type="button" class="btn" onclick={() => open("licenses")}>{tr("Licenze")}</button>
 </div>
+<label class="language">
+  {tr("Lingua")}
+  <!-- cambiare lingua ricarica l'app: non a metà di un'importazione -->
+  <select disabled={!!app.job} value={chosenLanguage() ?? ""} onchange={(e) => chooseLanguage((e.currentTarget.value || null) as Language | null)}>
+    <option value="">{tr("Lingua di Windows")}</option>
+    {#each Object.entries(LANGUAGES) as [id, name] (id)}<option value={id} lang={id}>{name}</option>{/each}
+  </select>
+</label>
 {#if DONATIONS_OPEN}
   <section>
-    <h3>Sostieni Lumeteca</h3>
-    <p>La donazione è facoltativa e non sblocca funzioni. Il pagamento avviene nel browser.</p>
+    <h3>{tr("Sostieni Lumeteca")}</h3>
+    <p>{tr("La donazione è facoltativa e non sblocca funzioni. Il pagamento avviene nel browser.")}</p>
     <div class="links">
-      {#if KOFI_OPEN}<button type="button" class="btn" onclick={() => open("kofi")}>Dona con Ko-fi</button>{/if}
-      {#if SPONSORS_OPEN}<button type="button" class="btn" onclick={() => open("sponsors")}>Dona con GitHub Sponsors</button>{/if}
+      {#if KOFI_OPEN}<button type="button" class="btn" onclick={() => open("kofi")}>{tr("Dona con Ko-fi")}</button>{/if}
+      {#if SPONSORS_OPEN}<button type="button" class="btn" onclick={() => open("sponsors")}>{tr("Dona con GitHub Sponsors")}</button>{/if}
     </div>
   </section>
 {/if}
-<p class="small">Progetto indipendente, non affiliato ad Apple Inc. iPhone e iCloud sono marchi di Apple Inc.</p>
+<p class="small">{tr("Progetto indipendente, non affiliato ad Apple Inc. iPhone e iCloud sono marchi di Apple Inc.")}</p>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 <div class="actions">
   <!-- svelte-ignore a11y_autofocus -->
-  <button type="button" class="btn primary" autofocus onclick={onclose}>Fine</button>
+  <button type="button" class="btn primary" autofocus onclick={onclose}>{tr("Fine")}</button>
 </div>
 
 <style>
@@ -68,6 +78,11 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 16px 0;
+  }
+  .language {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
   section {
     margin: 16px 0;

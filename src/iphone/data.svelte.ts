@@ -2,6 +2,7 @@
 import { api, type Album, type Asset, type Person, type SearchDoc } from "../lib/api";
 import { refreshDocs } from "../lib/docs.svelte";
 import { app } from "../lib/state.svelte";
+import { tr } from "../lib/i18n";
 
 interface Payload {
   name: string;

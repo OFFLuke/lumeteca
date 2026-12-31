@@ -4,6 +4,7 @@
   import { plural } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let { ids, onclose }: { ids: number[]; onclose: () => void } = $props();
 
@@ -18,10 +19,10 @@
   }
 </script>
 
-<h2 id="dialog-title">Aggiungi {plural(ids.length, "elemento", "elementi")} a un album</h2>
+<h2 id="dialog-title">{tr("Aggiungi {0} a un album", plural(ids.length, "elemento", "elementi"))}</h2>
 <div class="list">
   <button class="choice" onclick={() => (app.dialog = { kind: "album", albumKind: 0, ids })}>
-    <Icon name="plus" size={16} /> Nuovo album…
+    <Icon name="plus" size={16} /> {tr("Nuovo album…")}
   </button>
   {#each albums as a (a.id)}
     <button class="choice" onclick={() => pick(a.id)}>
@@ -31,7 +32,7 @@
     </button>
   {/each}
 </div>
-<div class="actions"><button class="btn" onclick={onclose}>Annulla</button></div>
+<div class="actions"><button class="btn" onclick={onclose}>{tr("Annulla")}</button></div>
 
 <style>
   .list {

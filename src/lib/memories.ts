@@ -1,7 +1,8 @@
 // Ricordi calcolati in locale: anniversari, viaggi, giornate, anni e persone.
 import { F, type Asset, type Person, type SearchDoc } from "./api";
-import { dayLabel, dayLongLabel, monthYearLabel, plural, yearOf } from "./format";
+import { dayLabel, dayLongLabel, monthYearLabel, plural, rangeLabel, yearOf } from "./format";
 import { placeOf, type Place } from "./places";
+import { locale, tr } from "./i18n";
 
 export type MemoryKind = "today" | "trip" | "event" | "year" | "person";
 
@@ -79,15 +80,6 @@ function groupBy<K>(shots: Shot[], key: (s: Shot) => K): Map<K, Shot[]> {
   return out;
 }
 
-/** "3 – 9 agosto 2023", "28 luglio – 4 agosto 2023", "30 dicembre 2022 – 2 gennaio 2023" */
-export function rangeLabel(from: number, to: number) {
-  const [a, b] = [dayLabel(from), dayLabel(to)];
-  if (a === b) return a;
-  const [pa, pb] = [a.split(" "), b.split(" ")];
-  while (pa.length > 1 && pa[pa.length - 1] === pb[pa.length - 1]) pa.pop();
-  return `${pa.join(" ")} – ${b}`;
-}
-
 function memory(kind: MemoryKind, key: string | number, title: string, dates: string, shots: Shot[]): Memory {
   return { id: `${kind}-${key}`, kind, title, dates, items: shots.map((s) => s.a), cover: coverOf(shots) };
 }
@@ -125,7 +117,7 @@ function placeName(shots: Shot[], homeCountry: string | undefined): string | nul
   if (cities.length && cities[0][1] >= places.length / 2) return cities[0][0];
   // viaggio in più città: all'estero il nome della nazione dice di più
   if (country && country !== homeCountry) return country;
-  return cities.slice(0, 2).map((c) => c[0]).join(" e ") || country || null;
+  return new Intl.ListFormat(locale).format(cities.slice(0, 2).map((c) => c[0])) || country || null;
 }
 
 function trips(shots: Shot[]): Memory[] {
@@ -172,7 +164,7 @@ function events(shots: Shot[], taken: Set<Asset>): Memory[] {
     .map(([day, list]) => {
       const place = placeName(list, undefined);
       const date = dayLongLabel(day * DAY);
-      return place ? memory("event", day, `Giornata a ${place}`, date, list) : memory("event", day, date, "", list);
+      return place ? memory("event", day, tr("Giornata a {0}", place), date, list) : memory("event", day, date, "", list);
     });
 }
 
@@ -193,7 +185,7 @@ function years(shots: Shot[], named: Set<number>): Memory[] {
     }
     const best = new Set(picks.sort((a, b) => b.v - a.v).slice(0, BEST_OF_YEAR).map((p) => p.s));
     const chosen = list.filter((s) => best.has(s));
-    out.push(memory("year", year, `Il meglio del ${year}`, String(year), chosen));
+    out.push(memory("year", year, tr("Il meglio del {0}", year), String(year), chosen));
   }
   return out;
 }
@@ -226,7 +218,7 @@ function onThisDay(shots: Shot[], today: number): Memory[] {
   };
   return [...groupBy(shots, (s) => s.day)]
     .filter(([day]) => same(day))
-    .map(([day, list]) => memory("today", day, `${plural(year - yearOf(day * DAY), "anno", "anni")} fa`, dayLabel(day * DAY), list));
+    .map(([day, list]) => memory("today", day, tr("{0} fa", plural(year - yearOf(day * DAY), "anno", "anni")), dayLabel(day * DAY), list));
 }
 
 /** Tutti i ricordi, i più recenti per primi dentro ogni tipo. */

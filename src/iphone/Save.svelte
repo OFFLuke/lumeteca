@@ -6,6 +6,7 @@
   import { docs } from "../lib/docs.svelte";
   import Icon from "../components/Icon.svelte";
   import Sheet from "./Sheet.svelte";
+  import { tr } from "../lib/i18n";
 
   let { asset, onclose }: { asset: Asset; onclose: () => void } = $props();
 
@@ -58,7 +59,7 @@
       file = new File(parts, name(type), { type });
       await share();
     } catch {
-      if (!abort.signal.aborted) error = "Non sono riuscito a scaricare l'originale dal PC.";
+      if (!abort.signal.aborted) error = tr("Non sono riuscito a scaricare l'originale dal PC.");
     }
   }
 
@@ -71,7 +72,7 @@
       const n = (e as Error).name;
       if (n === "AbortError") onclose();
       // NotAllowedError: è passato troppo tempo dal tocco, resta il pulsante
-      else if (n !== "NotAllowedError") error = "iPhone non accetta questo file. Prova a scaricarlo.";
+      else if (n !== "NotAllowedError") error = tr("iPhone non accetta questo file. Prova a scaricarlo.");
     }
   }
 
@@ -80,44 +81,46 @@
   });
 </script>
 
-<Sheet title="Salva su iPhone" {onclose}>
+<Sheet title={tr("Salva su iPhone")} {onclose}>
   {#if canShare}
     {#if error}
       <p role="alert">{error}</p>
-      <button class="wide" onclick={download}>Riprova</button>
-      <a class="wide soft" href="/foto/scarica/{a.id}" download>Scarica in File</a>
+      <button class="wide" onclick={download}>{tr("Riprova")}</button>
+      <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica in File")}</a>
     {:else if file}
-      <p>{video ? "Il video è pronto" : "La foto è pronta"}: nel prossimo pannello scegli “Salva {video ? 'video' : 'immagine'}”.</p>
-      <button class="wide" onclick={share}><Icon name="export" size={20} />Continua</button>
+      <p>{video
+        ? tr("Il video è pronto: nel prossimo pannello scegli “Salva video”.")
+        : tr("La foto è pronta: nel prossimo pannello scegli “Salva immagine”.")}</p>
+      <button class="wide" onclick={share}><Icon name="export" size={20} />{tr("Continua")}</button>
     {:else}
-      <p role="status">Scarico l'originale dal PC… {done ? `${Math.round(done * 100)}%` : ""}</p>
-      <progress value={done || undefined} aria-label="Avanzamento"></progress>
+      <p role="status">{tr("Scarico l'originale dal PC…")} {done ? `${Math.round(done * 100)}%` : ""}</p>
+      <progress value={done || undefined} aria-label={tr("Avanzamento")}></progress>
     {/if}
   {:else if video}
     <ol>
-      <li>Tocca il pulsante e conferma “Scarica”.</li>
-      <li>Apri il file dalla freccia dei download di Safari.</li>
-      <li>Tocca Condividi e scegli “Salva video”.</li>
+      <li>{tr("Tocca il pulsante e conferma “Scarica”.")}</li>
+      <li>{tr("Apri il file dalla freccia dei download di Safari.")}</li>
+      <li>{tr("Tocca Condividi e scegli “Salva video”.")}</li>
     </ol>
-    <a class="wide" href="/foto/scarica/{a.id}" download><Icon name="import" size={20} />Scarica il video</a>
+    <a class="wide" href="/foto/scarica/{a.id}" download><Icon name="import" size={20} />{tr("Scarica il video")}</a>
   {:else}
-    <p><strong>Tieni premuto sulla foto</strong> e scegli “Salva in Foto”.</p>
+    <p>{tr("Tieni premuto sulla foto e scegli “Salva in Foto”.")}</p>
     <div class="photo" class:loaded>
       <img
         {src}
-        alt="Originale da salvare"
+        alt={tr("Originale da salvare")}
         onload={() => (loaded = true)}
         onerror={() => {
           // formato che Safari non mostra (RAW, HEIC sui modelli vecchi): resta la versione JPEG
-          if (reduced) return (error = "Il PC non ha potuto inviare questa foto.");
+          if (reduced) return (error = tr("Il PC non ha potuto inviare questa foto."));
           reduced = true;
           src = previewUrl(a);
         }}
       />
     </div>
     {#if error}<p role="alert">{error}</p>
-    {:else if reduced}<p>Questa è una versione JPEG ridotta: Safari non mostra il formato originale.</p>{/if}
-    <a class="wide soft" href="/foto/scarica/{a.id}" download>Scarica l'originale in File</a>
+    {:else if reduced}<p>{tr("Questa è una versione JPEG ridotta: Safari non mostra il formato originale.")}</p>{/if}
+    <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica l'originale in File")}</a>
   {/if}
 </Sheet>
 
@@ -125,9 +128,6 @@
   p {
     margin: 0 0 14px;
     color: var(--text-2);
-  }
-  strong {
-    color: var(--text);
   }
   ol {
     margin: 0 0 18px;

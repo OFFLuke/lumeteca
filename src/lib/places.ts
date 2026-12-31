@@ -1,9 +1,12 @@
 // Nomi dei luoghi senza Internet: la città nota più vicina.
+import { cityName, countryName } from "./i18n/places";
 import { PLACES } from "./places-data";
 
 export interface Place {
   city: string;
   country: string;
+  /** i nomi italiani dei dati, quando la lingua ne usa altri: la ricerca li trova lo stesso */
+  aka?: string[];
 }
 
 export interface City extends Place {
@@ -18,15 +21,18 @@ export const focusPhoto: { id: number | null } = { id: null };
 
 /** Tutte le località, dalla più popolosa. */
 export const CITIES: City[] = Object.entries(PLACES)
-  .flatMap(([country, list]) =>
-    list
+  .flatMap(([italian, list]) => {
+    const country = countryName(italian);
+    return list
       .split(";")
       .filter((row) => row.trim())
       .map((row) => {
-        const [city, lat, lon, pop] = row.trim().split(",");
-        return { city, country, lat: +lat, lon: +lon, pop: +pop };
-      }),
-  )
+        const [name, lat, lon, pop] = row.trim().split(",");
+        const city = cityName(name, italian);
+        const aka = [city !== name && name, country !== italian && italian].filter((x) => x !== false);
+        return { city, country, ...(aka.length && { aka }), lat: +lat, lon: +lon, pop: +pop };
+      });
+  })
   .sort((a, b) => b.pop - a.pop);
 
 const MAX_KM = 40;

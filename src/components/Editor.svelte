@@ -16,6 +16,7 @@
   import EditorCrop from "./EditorCrop.svelte";
   import EditorSlider from "./EditorSlider.svelte";
   import Icon from "./Icon.svelte";
+  import { num, tr, trError } from "../lib/i18n";
 
   let { asset, onclose }: { asset: import("../lib/api").Asset; onclose: () => void } = $props();
 
@@ -23,33 +24,33 @@
   type Tone = Exclude<keyof Edits, "rot" | "flip" | "angle" | "crop" | "filter">;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "adjust", label: "Regola", icon: "edit" },
-    { id: "filters", label: "Filtri", icon: "smart-album" },
-    { id: "crop", label: "Ritaglia", icon: "crop" },
+    { id: "adjust", label: tr("Regola"), icon: "edit" },
+    { id: "filters", label: tr("Filtri"), icon: "smart-album" },
+    { id: "crop", label: tr("Ritaglia"), icon: "crop" },
   ];
   const GROUPS: { label: string; items: [Tone, string][] }[] = [
     {
-      label: "Luce",
+      label: tr("Luce"),
       items: [
-        ["exposure", "Esposizione"], ["brightness", "Luminosità"], ["contrast", "Contrasto"],
-        ["highlights", "Alte luci"], ["shadows", "Ombre"], ["black", "Punto di nero"],
+        ["exposure", tr("Esposizione")], ["brightness", tr("Luminosità")], ["contrast", tr("Contrasto")],
+        ["highlights", tr("Alte luci")], ["shadows", tr("Ombre")], ["black", tr("Punto di nero")],
       ],
     },
     {
-      label: "Colore",
-      items: [["saturation", "Saturazione"], ["vibrance", "Vividezza"], ["warmth", "Calore"], ["tint", "Tinta"]],
+      label: tr("Colore"),
+      items: [["saturation", tr("Saturazione")], ["vibrance", tr("Vividezza")], ["warmth", tr("Calore")], ["tint", tr("Tinta")]],
     },
-    { label: "Dettagli", items: [["sharpness", "Nitidezza"], ["vignette", "Vignettatura"]] },
+    { label: tr("Dettagli"), items: [["sharpness", tr("Nitidezza")], ["vignette", tr("Vignettatura")]] },
   ];
   const TONES = GROUPS.flatMap((g) => g.items.map(([key]) => key));
   const FILTERS: [string, string][] = [
-    ["", "Originale"], ["vivid", "Vivido"], ["vivid-warm", "Vivido caldo"], ["vivid-cool", "Vivido freddo"],
-    ["dramatic", "Drammatico"], ["dramatic-warm", "Drammatico caldo"], ["dramatic-cool", "Drammatico freddo"],
-    ["mono", "Mono"], ["silvertone", "Argento"], ["noir", "Noir"],
+    ["", tr("Originale")], ["vivid", tr("Vivido")], ["vivid-warm", tr("Vivido caldo")], ["vivid-cool", tr("Vivido freddo")],
+    ["dramatic", tr("Drammatico")], ["dramatic-warm", tr("Drammatico caldo")], ["dramatic-cool", tr("Drammatico freddo")],
+    ["mono", tr("Mono")], ["silvertone", tr("Argento")], ["noir", tr("Noir")],
   ];
   /** null = libero, 0 = proporzioni dell'originale */
   const RATIOS: [string, number | null][] = [
-    ["Libero", null], ["Originale", 0], ["Quadrato", 1], ["16:9", 16 / 9], ["4:3", 4 / 3], ["3:2", 3 / 2],
+    [tr("Libero"), null], [tr("Originale"), 0], [tr("Quadrato"), 1], ["16:9", 16 / 9], ["4:3", 4 / 3], ["3:2", 3 / 2],
   ];
 
   // la foto non cambia mentre l'editor è aperto
@@ -64,9 +65,9 @@
   let loaded = $state(false);
   let fatal = $state<string | null>(
     kind === 1
-      ? "I video non si possono modificare."
+      ? tr("I video non si possono modificare.")
       : flags & F.CLOUD
-        ? "La foto è solo su iCloud: scaricala sul PC per poterla modificare."
+        ? tr("La foto è solo su iCloud: scaricala sul PC per poterla modificare.")
         : null,
   );
   let notice = $state("");
@@ -158,7 +159,7 @@
           original = await load(NO_EDITS);
           thumbs = { "": toThumb(original.img) };
         } catch {
-          fatal = "Impossibile aprire questa foto per modificarla.";
+          fatal = tr("Impossibile aprire questa foto per modificarla.");
         }
       } else if (key === original.key) {
         if (frame?.key !== key) frame = original;
@@ -169,7 +170,7 @@
           frame = await load(e);
         } catch {
           failed.add(key);
-          notice = "Anteprima non riuscita.";
+          notice = tr("Anteprima non riuscita.");
           frame ??= original;
         }
       } else if (filter) await loadThumb(filter);
@@ -253,10 +254,10 @@
       const auto = await api.autoEdits(id);
       const next: Partial<Edits> = {};
       for (const t of TONES) next[t] = auto[t];
-      if (sameEdits({ ...edits, ...next }, edits)) notice = "Nessuna correzione da fare.";
+      if (sameEdits({ ...edits, ...next }, edits)) notice = tr("Nessuna correzione da fare.");
       else apply(next);
     } catch (e) {
-      notice = String(e);
+      notice = trError(e);
     }
     enhancing = false;
   }
@@ -264,13 +265,13 @@
   function copyEdits() {
     copied = { filter: edits.filter };
     for (const t of TONES) copied[t] = edits[t];
-    notice = "Luce, colore e filtro copiati.";
+    notice = tr("Luce, colore e filtro copiati.");
   }
 
   function pasteEdits() {
     if (!copied) return;
     apply(copied);
-    notice = "Modifiche incollate.";
+    notice = tr("Modifiche incollate.");
   }
 
   const rect = $derived(edits.crop ?? FULL);
@@ -302,7 +303,7 @@
       await reloadAssets();
       onclose();
     } catch (e) {
-      notice = `Modifiche non salvate: ${e}`;
+      notice = tr("Modifiche non salvate: {0}", trError(e));
       saving = false;
     }
   }
@@ -393,7 +394,7 @@
           past = [edits];
           loaded = true;
         },
-        (e) => (fatal = String(e)),
+        (e) => (fatal = trError(e)),
       );
     return () => {
       alive = false;
@@ -410,7 +411,7 @@
   class="editor"
   role="dialog"
   aria-modal="true"
-  aria-label="Modifica foto"
+  aria-label={tr("Modifica foto")}
   tabindex="-1"
   bind:this={root}
   onmousedown={(e) => {
@@ -420,20 +421,20 @@
 >
   <header inert={asking || saving}>
     <div class="side">
-      <button class="btn" title="Annulla (Esc)" onclick={cancel}>{fatal ? "Chiudi" : "Annulla"}</button>
+      <button class="btn" title={tr("Annulla (Esc)")} onclick={cancel}>{fatal ? tr("Chiudi") : tr("Annulla")}</button>
       {#if !fatal}
-        <button class="icon-btn" title="Annulla l'ultima modifica (Ctrl+Z)" aria-label="Annulla l'ultima modifica" disabled={pos === 0} onclick={() => step(-1)}>
+        <button class="icon-btn" title={tr("Annulla l'ultima modifica (Ctrl+Z)")} aria-label={tr("Annulla l'ultima modifica")} disabled={pos === 0} onclick={() => step(-1)}>
           <Icon name="restore" />
         </button>
-        <button class="icon-btn mirror" title="Ripeti (Ctrl+Maiusc+Z)" aria-label="Ripeti" disabled={pos >= past.length - 1} onclick={() => step(1)}>
+        <button class="icon-btn mirror" title={tr("Ripeti (Ctrl+Maiusc+Z)")} aria-label={tr("Ripeti|modifica")} disabled={pos >= past.length - 1} onclick={() => step(1)}>
           <Icon name="restore" />
         </button>
         <button
           class="icon-btn"
           class:on={comparing}
           data-compare
-          title="Tieni premuto per vedere l'originale (M)"
-          aria-label="Tieni premuto per vedere l'originale"
+          title={tr("Tieni premuto per vedere l'originale (M)")}
+          aria-label={tr("Tieni premuto per vedere l'originale")}
           disabled={!original}
           onpointerdown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -455,14 +456,14 @@
         {/each}
       </div>
       <div class="side end">
-        <button class="icon-btn" title="Copia modifiche (Ctrl+Maiusc+C)" aria-label="Copia modifiche" disabled={!loaded} onclick={copyEdits}>
+        <button class="icon-btn" title={tr("Copia modifiche (Ctrl+Maiusc+C)")} aria-label={tr("Copia modifiche")} disabled={!loaded} onclick={copyEdits}>
           <Icon name="copy" />
         </button>
-        <button class="icon-btn" title="Incolla modifiche (Ctrl+Maiusc+V)" aria-label="Incolla modifiche" disabled={!loaded || !copied} onclick={pasteEdits}>
+        <button class="icon-btn" title={tr("Incolla modifiche (Ctrl+Maiusc+V)")} aria-label={tr("Incolla modifiche")} disabled={!loaded || !copied} onclick={pasteEdits}>
           <Icon name="import" />
         </button>
-        <button class="btn" disabled={!loaded || isOriginal} onclick={() => { ratio = null; apply(NO_EDITS); }}>Ripristina originale</button>
-        <button class="btn primary" title="Fine (Invio)" disabled={!loaded} onclick={save}>{saving ? "Salvataggio…" : "Fine"}</button>
+        <button class="btn" disabled={!loaded || isOriginal} onclick={() => { ratio = null; apply(NO_EDITS); }}>{tr("Ripristina originale")}</button>
+        <button class="btn primary" title={tr("Fine (Invio)")} disabled={!loaded} onclick={save}>{saving ? tr("Salvataggio…") : tr("Fine")}</button>
       </div>
     {/if}
   </header>
@@ -506,9 +507,9 @@
             {/if}
           </div>
         {:else}
-          <p class="message">Caricamento…</p>
+          <p class="message">{tr("Caricamento…")}</p>
         {/if}
-        {#if comparing}<span class="badge">Originale</span>{/if}
+        {#if comparing}<span class="badge">{tr("Originale")}</span>{/if}
       </div>
 
       <aside>
@@ -516,14 +517,14 @@
           <!-- i comandi arrivano con le modifiche salvate -->
         {:else if tab === "adjust"}
           <button class="btn wide" disabled={enhancing} onclick={enhance}>
-            <Icon name="wand" size={16} />{enhancing ? "Analisi…" : "Migliora"}
+            <Icon name="wand" size={16} />{enhancing ? tr("Analisi…") : tr("Migliora")}
           </button>
           {#each GROUPS as g (g.label)}
             <section>
               <h2>
                 {g.label}
                 {#if g.items.some(([key]) => edits[key] !== 0)}
-                  <button class="reset" onclick={() => apply(Object.fromEntries(g.items.map(([key]) => [key, 0])))}>Azzera</button>
+                  <button class="reset" onclick={() => apply(Object.fromEntries(g.items.map(([key]) => [key, 0])))}>{tr("Azzera")}</button>
                 {/if}
               </h2>
               {#each g.items as [key, label] (key)}
@@ -544,14 +545,14 @@
           </div>
         {:else}
           <section>
-            <h2>Raddrizza</h2>
+            <h2>{tr("Raddrizza")}</h2>
             <EditorSlider
-              label="Angolo"
+              label={tr("Angolo")}
               min={-45}
               max={45}
               step={0.1}
               value={edits.angle}
-              format={(v) => `${v.toFixed(1).replace(".", ",")}°`}
+              format={(v) => `${num(v, 1)}°`}
               oninput={(angle) => {
                 straightening = true;
                 change({ angle });
@@ -563,26 +564,26 @@
             />
           </section>
           <section>
-            <h2>Ruota e specchia</h2>
+            <h2>{tr("Ruota e specchia")}</h2>
             <div class="row">
-              <button class="btn" title="Ruota a sinistra (Ctrl+R)" aria-label="Ruota a sinistra" onclick={() => rotate(false)}><Icon name="rotate" size={16} /></button>
-              <button class="btn mirror" title="Ruota a destra (Ctrl+Maiusc+R)" aria-label="Ruota a destra" onclick={() => rotate(true)}><Icon name="rotate" size={16} /></button>
-              <button class="btn" onclick={() => apply(flipEdits(edits))}><Icon name="flip" size={16} />Specchia</button>
+              <button class="btn" title={tr("Ruota a sinistra (Ctrl+R)")} aria-label={tr("Ruota a sinistra")} onclick={() => rotate(false)}><Icon name="rotate" size={16} /></button>
+              <button class="btn mirror" title={tr("Ruota a destra (Ctrl+Maiusc+R)")} aria-label={tr("Ruota a destra")} onclick={() => rotate(true)}><Icon name="rotate" size={16} /></button>
+              <button class="btn" onclick={() => apply(flipEdits(edits))}><Icon name="flip" size={16} />{tr("Specchia")}</button>
             </div>
           </section>
           <section>
-            <h2>Proporzioni</h2>
+            <h2>{tr("Proporzioni")}</h2>
             <div class="ratios">
               {#each RATIOS as [label, r] (label)}
                 <button class="btn" class:on={ratio === r} aria-pressed={ratio === r} onclick={() => setRatio(r)}>{label}</button>
               {/each}
             </div>
             <div class="ratios">
-              <button class="btn" class:on={ratio != null && ratio !== 1 && !tall} aria-pressed={!tall} disabled={ratio == null || ratio === 1} onclick={() => setRatio(ratio, false)}>Orizzontale</button>
-              <button class="btn" class:on={ratio != null && ratio !== 1 && tall} aria-pressed={tall} disabled={ratio == null || ratio === 1} onclick={() => setRatio(ratio, true)}>Verticale</button>
+              <button class="btn" class:on={ratio != null && ratio !== 1 && !tall} aria-pressed={!tall} disabled={ratio == null || ratio === 1} onclick={() => setRatio(ratio, false)}>{tr("Orizzontale")}</button>
+              <button class="btn" class:on={ratio != null && ratio !== 1 && tall} aria-pressed={tall} disabled={ratio == null || ratio === 1} onclick={() => setRatio(ratio, true)}>{tr("Verticale")}</button>
             </div>
           </section>
-          <button class="btn wide" disabled={!edits.crop} onclick={() => { ratio = null; apply({ crop: null }); }}>Togli il ritaglio</button>
+          <button class="btn wide" disabled={!edits.crop} onclick={() => { ratio = null; apply({ crop: null }); }}>{tr("Togli il ritaglio")}</button>
         {/if}
         <p class="notice" role="status">{notice}</p>
       </aside>
@@ -591,14 +592,14 @@
 
   {#if asking}
     <div class="veil">
-      <div class="ask" role="alertdialog" aria-modal="true" aria-label="Salvare le modifiche?">
-        <strong>Salvare le modifiche?</strong>
-        <p>Se esci senza salvare, le modifiche fatte ora andranno perse.</p>
+      <div class="ask" role="alertdialog" aria-modal="true" aria-label={tr("Salvare le modifiche?")}>
+        <strong>{tr("Salvare le modifiche?")}</strong>
+        <p>{tr("Se esci senza salvare, le modifiche fatte ora andranno perse.")}</p>
         <div class="row">
-          <button class="btn" onclick={onclose}>Non salvare</button>
+          <button class="btn" onclick={onclose}>{tr("Non salvare")}</button>
           <span class="spacer"></span>
-          <button class="btn" onclick={keepEditing}>Continua</button>
-          <button class="btn primary" onclick={save} {@attach (el: HTMLElement) => el.focus()}>Salva</button>
+          <button class="btn" onclick={keepEditing}>{tr("Continua|modifica")}</button>
+          <button class="btn primary" onclick={save} {@attach (el: HTMLElement) => el.focus()}>{tr("Salva")}</button>
         </div>
       </div>
     </div>

@@ -9,9 +9,10 @@
   import { library } from "./data.svelte";
   import Grid from "./Grid.svelte";
   import { insets } from "./insets.svelte";
+  import { tr } from "../lib/i18n";
 
   type View = "years" | "months" | "all";
-  const VIEWS: [View, string][] = [["years", "Anni"], ["months", "Mesi"], ["all", "Tutte"]];
+  const VIEWS: [View, string][] = [["years", tr("Anni")], ["months", tr("Mesi")], ["all", tr("Tutte")]];
 
   const items = $derived(library.all.filter(SECTIONS.library.test));
   let view = $state<View>("all");
@@ -44,7 +45,7 @@
 </script>
 
 {#if !items.length}
-  <div class="empty"><Icon name="library" size={44} /><p>Nessuna foto</p><span>Le foto della libreria sul PC compariranno qui.</span></div>
+  <div class="empty"><Icon name="library" size={44} /><p>{tr("Nessuna foto")}</p><span>{tr("Le foto della libreria sul PC compariranno qui.")}</span></div>
 {:else if view === "all"}
   <Grid
     bind:this={grid}
@@ -62,13 +63,13 @@
 {/if}
 
 <div class="head">
-  <h1>{view === "all" && range ? range : "Libreria"}</h1>
+  <h1>{view === "all" && range ? range : tr("Libreria")}</h1>
   {#if view === "all" && items.length}
-    <button class="round" aria-label="Cambia numero di colonne" onclick={() => grid?.cycle()}><Icon name="library" size={20} /></button>
+    <button class="round" aria-label={tr("Cambia numero di colonne")} onclick={() => grid?.cycle()}><Icon name="library" size={20} /></button>
   {/if}
 </div>
 {#if items.length}
-  <div class="views" role="group" aria-label="Vista">
+  <div class="views" role="group" aria-label={tr("Vista")}>
     {#each VIEWS as [id, label]}
       <button class:on={view === id} aria-pressed={view === id} onclick={() => (view = id)}>{label}</button>
     {/each}

@@ -1,20 +1,21 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   let { onpick, error }: { onpick: () => void; error: string | null } = $props();
+  const [before, after] = tr(
+    "Scegli la cartella che contiene foto e video. Lumeteca la analizza senza modificare nulla: l'indice e le miniature vengono salvati in una cartella nascosta {0} accanto alle tue foto.",
+  ).split("{0}");
 </script>
 
 <div class="welcome">
   <img src="/logo.png" alt="" width="96" height="96" />
-  <h1>Benvenuto in Lumeteca</h1>
+  <h1>{tr("Benvenuto in Lumeteca")}</h1>
   <p>
-    Scegli la cartella che contiene foto e video. Lumeteca la analizza senza modificare
-    nulla: l'indice e le miniature vengono salvati in una cartella nascosta <code>.lumeteca</code>
-    accanto alle tue foto.
+    {before}<code>.lumeteca</code>{after}
   </p>
-  <button class="btn primary" onclick={onpick}>Scegli la cartella della libreria…</button>
+  <button class="btn primary" onclick={onpick}>{tr("Scegli la cartella della libreria…")}</button>
   {#if error}<p class="err">{error}</p>{/if}
   <p class="hint">
-    I file di iCloud non ancora scaricati vengono riconosciuti e lasciati dove sono: Lumeteca non li
-    scarica.
+    {tr("I file di iCloud non ancora scaricati vengono riconosciuti e lasciati dove sono: Lumeteca non li scarica.")}
   </p>
 </div>
 

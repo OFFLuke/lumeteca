@@ -1,5 +1,6 @@
 import { SvelteSet } from "svelte/reactivity";
 import { F, type Album, type Asset, type FaceProgress, type JobProgress, type LibraryInfo, type Person, type Progress } from "./api";
+import { tr } from "./i18n";
 
 export type Section =
   | "library" | "favorites" | "people" | "videos" | "selfies" | "screenshots" | "panoramas" | "portraits" | "long-exposure" | "timelapse" | "slow-motion" | "cinematic" | "bursts" | "screen-recordings" | "raw" | "dual-camera" | "nodate"
@@ -12,32 +13,32 @@ const dated = (a: Asset) => !(a.f & (F.NODATE | F.HIDDEN | F.TRASHED));
 export const shown = (a: Asset) => !(a.f & (F.HIDDEN | F.TRASHED));
 
 export const SECTIONS: Record<Section, { label: string; test: (a: Asset) => boolean }> = {
-  library: { label: "Libreria", test: dated },
-  favorites: { label: "Preferiti", test: (a) => dated(a) && !!(a.f & F.FAV) },
+  library: { label: tr("Libreria"), test: dated },
+  favorites: { label: tr("Preferiti"), test: (a) => dated(a) && !!(a.f & F.FAV) },
   // le foto di una persona arrivano da `app.personIds`, non da un flag
-  people: { label: "Persone", test: () => false },
-  videos: { label: "Video", test: (a) => dated(a) && a.k === 1 },
-  selfies: { label: "Selfie", test: (a) => dated(a) && !!(a.f & F.SELFIE) },
-  screenshots: { label: "Istantanee schermo", test: (a) => dated(a) && !!(a.f & F.SCREENSHOT) },
-  panoramas: { label: "Panoramiche", test: (a) => dated(a) && !!(a.f & F.PANO) },
-  portraits: { label: "Ritratti", test: (a) => dated(a) && !!(a.f & F.PORTRAIT) },
-  "long-exposure": { label: "Lunga Esposizione", test: (a) => dated(a) && !!(a.f & F.LONG_EXPOSURE) },
-  timelapse: { label: "Time-lapse", test: (a) => dated(a) && !!(a.f & F.TIMELAPSE) },
-  "slow-motion": { label: "Slow Motion", test: (a) => dated(a) && !!(a.f & F.SLOW_MOTION) },
-  cinematic: { label: "Cinema", test: (a) => dated(a) && !!(a.f & F.CINEMATIC) },
-  bursts: { label: "Sequenze", test: (a) => dated(a) && !!(a.f & F.BURST) },
-  "screen-recordings": { label: "Registrazioni schermo", test: (a) => dated(a) && !!(a.f & F.SCREEN_RECORDING) },
+  people: { label: tr("Persone"), test: () => false },
+  videos: { label: tr("Video"), test: (a) => dated(a) && a.k === 1 },
+  selfies: { label: tr("Selfie"), test: (a) => dated(a) && !!(a.f & F.SELFIE) },
+  screenshots: { label: tr("Istantanee schermo"), test: (a) => dated(a) && !!(a.f & F.SCREENSHOT) },
+  panoramas: { label: tr("Panoramiche"), test: (a) => dated(a) && !!(a.f & F.PANO) },
+  portraits: { label: tr("Ritratti"), test: (a) => dated(a) && !!(a.f & F.PORTRAIT) },
+  "long-exposure": { label: tr("Lunga Esposizione"), test: (a) => dated(a) && !!(a.f & F.LONG_EXPOSURE) },
+  timelapse: { label: tr("Time-lapse"), test: (a) => dated(a) && !!(a.f & F.TIMELAPSE) },
+  "slow-motion": { label: tr("Slow Motion"), test: (a) => dated(a) && !!(a.f & F.SLOW_MOTION) },
+  cinematic: { label: tr("Cinema"), test: (a) => dated(a) && !!(a.f & F.CINEMATIC) },
+  bursts: { label: tr("Sequenze"), test: (a) => dated(a) && !!(a.f & F.BURST) },
+  "screen-recordings": { label: tr("Registrazioni schermo"), test: (a) => dated(a) && !!(a.f & F.SCREEN_RECORDING) },
   raw: { label: "RAW", test: (a) => dated(a) && !!(a.f & F.RAW) },
-  "dual-camera": { label: "Acquisizione doppia", test: (a) => dated(a) && !!(a.f & F.DUAL_CAMERA) },
-  nodate: { label: "Senza data", test: (a) => shown(a) && !!(a.f & F.NODATE) },
-  places: { label: "Luoghi", test: () => false },
-  memories: { label: "Ricordi", test: () => false },
+  "dual-camera": { label: tr("Acquisizione doppia"), test: (a) => dated(a) && !!(a.f & F.DUAL_CAMERA) },
+  nodate: { label: tr("Senza data"), test: (a) => shown(a) && !!(a.f & F.NODATE) },
+  places: { label: tr("Luoghi"), test: () => false },
+  memories: { label: tr("Ricordi"), test: () => false },
   // contenuto calcolato: vedi `app.album` e `app.query`
-  album: { label: "Album", test: () => false },
-  search: { label: "Ricerca", test: () => false },
-  duplicates: { label: "Duplicati", test: () => false },
-  hidden: { label: "Nascoste", test: (a) => !!(a.f & F.HIDDEN) && !(a.f & F.TRASHED) },
-  trash: { label: "Eliminati di recente", test: (a) => !!(a.f & F.TRASHED) },
+  album: { label: tr("Album"), test: () => false },
+  search: { label: tr("Ricerca"), test: () => false },
+  duplicates: { label: tr("Duplicati"), test: () => false },
+  hidden: { label: tr("Nascoste"), test: (a) => !!(a.f & F.HIDDEN) && !(a.f & F.TRASHED) },
+  trash: { label: tr("Eliminati di recente"), test: (a) => !!(a.f & F.TRASHED) },
 };
 
 /** Lato delle miniature per i livelli di zoom di "Tutte le foto". */

@@ -8,6 +8,7 @@
   import { openPerson } from "./lists";
   import { nav } from "./nav.svelte";
   import Sheet from "./Sheet.svelte";
+  import { num, tr } from "../lib/i18n";
 
   let { asset: a, onclose }: { asset: Asset; onclose: () => void } = $props();
   const d = $derived(docs.byId.get(a.id));
@@ -16,7 +17,7 @@
   const persons = $derived((docs.persons.get(a.id) ?? []).flatMap((id) => app.persons.find((p) => p.id === id) ?? []));
   const keywords = $derived((d?.keywords ?? "").split(",").map((k) => k.trim()).filter(Boolean));
   const size = $derived(
-    [a.w && a.h ? `${a.w} × ${a.h}` : "", a.w && a.h && !a.k ? `${((a.w * a.h) / 1e6).toFixed(1).replace(".", ",")} MP` : "", a.k ? duration(a.d) : ""]
+    [a.w && a.h ? `${a.w} × ${a.h}` : "", a.w && a.h && !a.k ? `${num((a.w * a.h) / 1e6, 1)} MP` : "", a.k ? duration(a.d) : ""]
       .filter(Boolean).join(" · "),
   );
 
@@ -27,40 +28,40 @@
   }
 </script>
 
-<Sheet title="Informazioni" {onclose}>
+<Sheet title={tr("Informazioni")} {onclose}>
   {#if d?.title}<h3>{d.title}</h3>{/if}
   {#if d?.caption}<p class="caption">{d.caption}</p>{/if}
   <dl>
     <div>
-      <dt><Icon name="calendar" size={20} /><span class="sr">Data</span></dt>
-      <dd>{#if a.f & F.NODATE}Senza data{:else}{dayLongLabel(a.t)}<small>{timeLabel(a.t)}</small>{/if}</dd>
+      <dt><Icon name="calendar" size={20} /><span class="sr">{tr("Data")}</span></dt>
+      <dd>{#if a.f & F.NODATE}{tr("Senza data")}{:else}{dayLongLabel(a.t)}<small>{timeLabel(a.t)}</small>{/if}</dd>
     </div>
     {#if located}
       <div>
-        <dt><Icon name="map" size={20} /><span class="sr">Luogo</span></dt>
-        <dd>{place?.city ?? "Posizione registrata"}{#if place?.country}<small>{place.country}</small>{/if}</dd>
-        <button onclick={toMap}>Mostra sulla mappa</button>
+        <dt><Icon name="map" size={20} /><span class="sr">{tr("Luogo")}</span></dt>
+        <dd>{place?.city ?? tr("Posizione registrata")}{#if place?.country}<small>{place.country}</small>{/if}</dd>
+        <button onclick={toMap}>{tr("Mostra sulla mappa")}</button>
       </div>
     {/if}
     {#if d?.cam}
       <div><dt>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 7.5h3.2l1.6-2.5h6.4l1.6 2.5H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z" /><circle cx="12" cy="13" r="3.6" />
-        </svg><span class="sr">Fotocamera</span></dt><dd>{d.cam}</dd></div>
+        </svg><span class="sr">{tr("Fotocamera")}</span></dt><dd>{d.cam}</dd></div>
     {/if}
     <div>
-      <dt><Icon name={a.k ? "video" : "library"} size={20} /><span class="sr">File</span></dt>
+      <dt><Icon name={a.k ? "video" : "library"} size={20} /><span class="sr">{tr("File")}</span></dt>
       <dd class="file">{d?.n ?? ""}<small>{size}</small></dd>
     </div>
     {#if keywords.length}
-      <div><dt><Icon name="tag" size={20} /><span class="sr">Parole chiave</span></dt><dd>{keywords.join(", ")}</dd></div>
+      <div><dt><Icon name="tag" size={20} /><span class="sr">{tr("Parole chiave")}</span></dt><dd>{keywords.join(", ")}</dd></div>
     {/if}
   </dl>
   {#if persons.length}
-    <h4>Persone</h4>
+    <h4>{tr("Persone")}</h4>
     <div class="people">
       {#each persons as p (p.id)}
-        <button onclick={() => { onclose(); openPerson(p); }} aria-label={p.name ?? "Persona senza nome"}>
+        <button onclick={() => { onclose(); openPerson(p); }} aria-label={p.name ?? tr("Persona senza nome")}>
           <span>{#if p.cover != null}<img src={faceUrl(p.cover)} alt="" />{/if}</span>{p.name ?? ""}
         </button>
       {/each}

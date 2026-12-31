@@ -3,12 +3,13 @@
   import type { Snippet } from "svelte";
   import Icon from "../components/Icon.svelte";
   import { nav } from "./nav.svelte";
+  import { tr } from "../lib/i18n";
 
   let { title, sub = "", children }: { title: string; sub?: string; children?: Snippet } = $props();
 </script>
 
 <header>
-  <button class="side" aria-label="Indietro" onclick={nav.back}><Icon name="back" size={24} /></button>
+  <button class="side" aria-label={tr("Indietro")} onclick={nav.back}><Icon name="back" size={24} /></button>
   <div class="text">
     <h1>{title}</h1>
     {#if sub}<span>{sub}</span>{/if}

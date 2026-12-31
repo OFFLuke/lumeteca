@@ -6,6 +6,7 @@
   import { mergePersons, openPerson, renamePerson } from "../lib/people";
   import { app } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr } from "../lib/i18n";
 
   let selected = $state<number[]>([]);
   let editing = $state<number | null>(null);
@@ -72,11 +73,11 @@
     <div class="empty">
       <Icon name="people" size={44} />
       {#if running}
-        <p>Riconoscimento dei volti in corso…</p>
-        <span>{app.faceProgress?.done} di {app.faceProgress?.total} foto analizzate</span>
+        <p>{tr("Riconoscimento dei volti in corso…")}</p>
+        <span>{tr("{0} di {1} foto analizzate", app.faceProgress?.done ?? 0, app.faceProgress?.total ?? 0)}</span>
       {:else}
-        <p>Nessuna persona trovata</p>
-        <span>Le persone compaiono qui quando il loro volto è presente in almeno tre foto.</span>
+        <p>{tr("Nessuna persona trovata")}</p>
+        <span>{tr("Le persone compaiono qui quando il loro volto è presente in almeno tre foto.")}</span>
       {/if}
     </div>
   {:else}
@@ -87,11 +88,11 @@
         onclick={() => {
           selecting = !selecting;
           selected = [];
-        }}>{selecting ? "Fine" : "Seleziona"}</button
+        }}>{selecting ? tr("Fine") : tr("Seleziona")}</button
       >
     </div>
     {#if selecting && !selected.length}
-      <p class="hint">Scegli due o più persone che sono la stessa, poi premi Unisci.</p>
+      <p class="hint">{tr("Scegli due o più persone che sono la stessa, poi premi Unisci.")}</p>
     {/if}
     <div class="grid">
       {#each app.persons as p (p.id)}
@@ -111,7 +112,7 @@
             <input
               class="name-input"
               bind:value={draft}
-              placeholder="Aggiungi nome"
+              placeholder={tr("Aggiungi nome")}
               onclick={(e) => e.stopPropagation()}
               onkeydown={onkey}
               onblur={commit}
@@ -119,17 +120,17 @@
             />
           {:else}
             <button class="name" class:unnamed={!p.name} onclick={(e) => startEdit(e, p)}>
-              {p.name ?? "Aggiungi nome"}
+              {p.name ?? tr("Aggiungi nome")}
             </button>
           {/if}
-          <span class="count">{plural(p.count, "foto", "foto")}</span>
+          <span class="count">{plural(p.count, "foto|una", "foto|più")}</span>
         </div>
       {/each}
     </div>
     {#if running}
-      <p class="note">Analisi dei volti: {app.faceProgress?.done} di {app.faceProgress?.total} foto</p>
+      <p class="note">{tr("Analisi dei volti: {0} di {1} foto", app.faceProgress?.done ?? 0, app.faceProgress?.total ?? 0)}</p>
     {:else if !selected.length && !selecting}
-      <p class="note">Due persone uguali? Premi Seleziona, sceglile e uniscile. Dare lo stesso nome a due persone le unisce.</p>
+      <p class="note">{tr("Due persone uguali? Premi Seleziona, sceglile e uniscile. Dare lo stesso nome a due persone le unisce.")}</p>
     {/if}
   {/if}
 </div>
@@ -142,9 +143,9 @@
       onclick={() => {
         selected = [];
         selecting = false;
-      }}>Annulla</button
+      }}>{tr("Annulla")}</button
     >
-    <button class="primary" disabled={selected.length < 2 || busy} onclick={merge}>Unisci</button>
+    <button class="primary" disabled={selected.length < 2 || busy} onclick={merge}>{tr("Unisci")}</button>
   </div>
 {/if}
 

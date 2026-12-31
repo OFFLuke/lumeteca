@@ -44,6 +44,7 @@
 
 <script lang="ts" module>
   import { untrack } from "svelte";
+  import { tr } from "../lib/i18n";
 
   /** URL delle miniature già caricate in questa sessione (le più recenti in fondo). */
   const loadedUrls = new Set<string>();
@@ -64,7 +65,7 @@
   class:selected
   {onclick}
   data-id={asset.id}
-  aria-label="{asset.k === 1 ? 'Video' : 'Foto'} del {dayLabel(asset.t)}"
+  aria-label={asset.k === 1 ? tr("Video del {0}", dayLabel(asset.t)) : tr("Foto del {0}", dayLabel(asset.t))}
   aria-pressed={selecting ? selected : undefined}
 >
   {#if !failed}
@@ -79,7 +80,7 @@
       onerror={() => (failed = true)}
     />
   {:else}
-    <span class="missing" title={asset.f & F.CLOUD ? "Solo su iCloud: non ancora scaricato" : "Anteprima non disponibile"}>
+    <span class="missing" title={asset.f & F.CLOUD ? tr("Solo su iCloud: non ancora scaricato") : tr("Anteprima non disponibile")}>
       <Icon name={asset.f & F.CLOUD ? "cloud" : "library"} size={Math.min(28, px / 3)} />
     </span>
   {/if}

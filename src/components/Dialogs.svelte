@@ -9,6 +9,7 @@
   import DialogImport from "./DialogImport.svelte";
   import DialogKeywords from "./DialogKeywords.svelte";
   import DialogPhone from "./DialogPhone.svelte";
+  import { tr } from "../lib/i18n";
 
   let busy = $state(false);
 
@@ -65,10 +66,10 @@
         <div class="actions">
           <!-- per le azioni distruttive il fuoco parte da Annulla: Invio non elimina mai nulla -->
           <!-- svelte-ignore a11y_autofocus -->
-          <button class="btn" autofocus={d.danger} onclick={close}>Annulla</button>
+          <button class="btn" autofocus={d.danger} onclick={close}>{tr("Annulla")}</button>
           <!-- svelte-ignore a11y_autofocus -->
           <button class="btn {d.danger ? 'danger' : 'primary'}" autofocus={!d.danger} disabled={busy} onclick={() => confirm(d)}>
-            {busy ? "Attendi…" : d.action}
+            {busy ? tr("Attendi…") : d.action}
           </button>
         </div>
       {/if}

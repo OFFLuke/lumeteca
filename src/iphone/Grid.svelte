@@ -20,6 +20,7 @@
   import { dayLabel, monthYearLabel } from "../lib/format";
   import Thumb from "../components/Thumb.svelte";
   import { nav } from "./nav.svelte";
+  import { tr } from "../lib/i18n";
 
   let {
     items,
@@ -60,7 +61,7 @@
     const a = items[Math.min(topRow * cols, items.length - 1)];
     const b = items[Math.min(items.length, Math.ceil((scroll + height - top - bottom) / step) * cols) - 1];
     if (!a || !b) range = "";
-    else if (a.f & F.NODATE) range = "Senza data";
+    else if (a.f & F.NODATE) range = tr("Senza data");
     else {
       const [x, y] = [dayLabel(a.t), dayLabel(b.t)];
       range = x === y ? x : monthYearLabel(a.t);

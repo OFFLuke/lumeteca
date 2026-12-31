@@ -1,6 +1,7 @@
 <script lang="ts">
   // Riquadro di ritaglio sopra l'immagine intera: maniglie, spostamento, griglia dei terzi.
   import { moveRect, resizeRect, type Handle, type Rect } from "../lib/edits";
+  import { tr } from "../lib/i18n";
 
   let {
     rect,
@@ -54,7 +55,7 @@
   <button
     class="area"
     data-crop
-    aria-label="Riquadro di ritaglio: frecce per spostare, Maiusc e frecce per ridimensionare"
+    aria-label={tr("Riquadro di ritaglio: frecce per spostare, Maiusc e frecce per ridimensionare")}
     onpointerdown={(e) => down(e, null)}
     onpointermove={move}
     onpointerup={up}

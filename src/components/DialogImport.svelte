@@ -6,6 +6,7 @@
   import { plural } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
+  import { tr, trError } from "../lib/i18n";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -25,7 +26,7 @@
       sources = await api.importSources();
     } catch (e) {
       sources = [];
-      error = String(e);
+      error = trError(e);
     }
   }
   onMount(findSources);
@@ -34,8 +35,8 @@
     const picked = await open({
       directory,
       multiple: true,
-      title: directory ? "Scegli le cartelle da importare" : "Scegli i file da importare",
-      filters: directory ? undefined : [{ name: "Foto e video", extensions: await api.mediaExtensions() }],
+      title: directory ? tr("Scegli le cartelle da importare") : tr("Scegli i file da importare"),
+      filters: directory ? undefined : [{ name: tr("Foto e video"), extensions: await api.mediaExtensions() }],
     });
     if (!picked) return;
     paths = Array.isArray(picked) ? picked : [picked];
@@ -51,7 +52,7 @@
       result = await importFiles(source, source ? [] : paths);
       if (closed) app.toast = { text: result };
     } catch (e) {
-      error = String(e);
+      error = trError(e);
       if (closed) app.toast = { text: error };
     }
     busy = false;
@@ -59,23 +60,23 @@
 </script>
 
 {#if result}
-  <h2 id="dialog-title">Importazione finita</h2>
+  <h2 id="dialog-title">{tr("Importazione finita")}</h2>
   <p role="status">{result}.</p>
   <!-- svelte-ignore a11y_autofocus -->
-  <div class="actions"><button class="btn primary" autofocus onclick={onclose}>Fine</button></div>
+  <div class="actions"><button class="btn primary" autofocus onclick={onclose}>{tr("Fine")}</button></div>
 {:else}
   <form onsubmit={start}>
-    <h2 id="dialog-title">Importa foto e video</h2>
-    <p>I file vengono copiati nella libreria, nella cartella “Importate”. Quelli già presenti si saltano.</p>
+    <h2 id="dialog-title">{tr("Importa foto e video")}</h2>
+    <p>{tr("I file vengono copiati nella libreria, nella cartella “Importate”. Quelli già presenti si saltano.")}</p>
     <fieldset disabled={busy}>
       <div class="head">
-        <span>Dispositivi e schede</span>
-        <button type="button" class="icon-btn" title="Cerca di nuovo" aria-label="Cerca di nuovo" onclick={findSources}>
+        <span>{tr("Dispositivi e schede")}</span>
+        <button type="button" class="icon-btn" title={tr("Cerca di nuovo")} aria-label={tr("Cerca di nuovo")} onclick={findSources}>
           <Icon name="refresh" size={15} />
         </button>
       </div>
       {#if !sources}
-        <p class="none">Ricerca in corso…</p>
+        <p class="none">{tr("Ricerca in corso…")}</p>
       {:else}
         {#each sources as s (s.id)}
           <button
@@ -89,16 +90,16 @@
             }}
           >
             <Icon name={s.kind === "device" ? "screenshots" : "folder"} size={16} />
-            {s.name}
+            {trError(s.name)}
           </button>
         {:else}
-          <p class="none">Nessuno. Collega il telefono o la fotocamera, sbloccali e cerca di nuovo.</p>
+          <p class="none">{tr("Nessuno. Collega il telefono o la fotocamera, sbloccali e cerca di nuovo.")}</p>
         {/each}
       {/if}
-      <div class="head"><span>Da questo PC</span></div>
+      <div class="head"><span>{tr("Da questo PC")}</span></div>
       <div class="pick">
-        <button type="button" class="btn" onclick={() => choose(false)}>Scegli file…</button>
-        <button type="button" class="btn" onclick={() => choose(true)}>Scegli cartelle…</button>
+        <button type="button" class="btn" onclick={() => choose(false)}>{tr("Scegli file…")}</button>
+        <button type="button" class="btn" onclick={() => choose(true)}>{tr("Scegli cartelle…")}</button>
       </div>
       {#if paths.length}
         <p class="chosen">
@@ -108,14 +109,14 @@
     </fieldset>
     {#if busy}
       <p class="chosen" role="status">
-        {app.job?.job === "import" && app.job.total ? `Importazione ${app.job.done} di ${app.job.total}…` : "Importazione in corso…"}
-        Puoi chiudere questa finestra: continua in sottofondo.
+        {app.job?.job === "import" && app.job.total ? tr("Importazione {0} di {1}…", app.job.done, app.job.total) : tr("Importazione in corso…")}
+        <br />{tr("Puoi chiudere questa finestra: continua in sottofondo.")}
       </p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
-      <button type="button" class="btn" onclick={onclose}>{busy ? "Chiudi" : "Annulla"}</button>
-      <button class="btn primary" disabled={busy || !!app.job || (!source && !paths.length)}>Importa</button>
+      <button type="button" class="btn" onclick={onclose}>{busy ? tr("Chiudi") : tr("Annulla")}</button>
+      <button class="btn primary" disabled={busy || !!app.job || (!source && !paths.length)}>{tr("Importa")}</button>
     </div>
   </form>
 {/if}

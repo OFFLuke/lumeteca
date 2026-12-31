@@ -34,7 +34,16 @@ const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsa
     img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; \
     manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
-const LOCKED: &str = r#"<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumeteca</title><style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{margin:0;max-width:320px;opacity:.7}</style><h1>iPhone non collegato</h1><p>Sul PC apri Lumeteca, scegli «iPhone…» e inquadra di nuovo il codice QR.</p></html>"#;
+const LOCKED_PAGE: &str = r#"<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumeteca</title><style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{margin:0;max-width:320px;opacity:.7}</style><h1>{title}</h1><p>{text}</p></html>"#;
+/// lingua, titolo e testo della pagina per un telefono non collegato; la prima vale per le lingue che mancano
+const LOCKED_TEXTS: [(&str, &str, &str); 6] = [
+    ("en", "iPhone not connected", "On the PC, open Lumeteca, choose “iPhone…” and scan the QR code again."),
+    ("it", "iPhone non collegato", "Sul PC apri Lumeteca, scegli «iPhone…» e inquadra di nuovo il codice QR."),
+    ("es", "iPhone no conectado", "En el PC abre Lumeteca, elige «iPhone…» y vuelve a escanear el código QR."),
+    ("fr", "iPhone non connecté", "Sur le PC, ouvrez Lumeteca, choisissez « iPhone… » et scannez à nouveau le code QR."),
+    ("de", "iPhone nicht verbunden", "Öffne Lumeteca auf dem PC, wähle „iPhone …“ und scanne den QR-Code erneut."),
+    ("pt", "iPhone não conectado", "No PC, abra o Lumeteca, escolha “iPhone…” e escaneie o código QR de novo."),
+];
 
 // ----------------------------------------------------------------- impostazioni
 
@@ -455,6 +464,7 @@ struct Request {
     path: String,
     query: String,
     cookie: String,
+    language: String,
     range: Option<String>,
     etag: Option<String>,
     gzip: bool,
@@ -505,6 +515,7 @@ fn read_request(input: &mut impl BufRead) -> Result<Option<Request>, u16> {
         let value = value.trim();
         match name.to_ascii_lowercase().as_str() {
             "cookie" => r.cookie = value.into(),
+            "accept-language" => r.language = value.into(),
             "range" => r.range = Some(value.into()),
             "if-none-match" => r.etag = Some(value.into()),
             "accept-encoding" => r.gzip = value.split(',').any(|v| v.split(';').next().unwrap_or("").trim() == "gzip"),
@@ -681,6 +692,17 @@ fn authorized(state: &AppState, req: &Request, link: Link) -> bool {
 
 // ----------------------------------------------------------------------- pagine
 
+/// Pagina per un telefono non collegato, nella prima lingua del browser che conosciamo.
+fn locked(accept: &str) -> Reply {
+    let (lang, title, text) = accept
+        .split(',')
+        .filter_map(|tag| tag.trim().get(..2))
+        .find_map(|l| LOCKED_TEXTS.iter().find(|t| t.0.eq_ignore_ascii_case(l)))
+        .unwrap_or(&LOCKED_TEXTS[0]);
+    let page = LOCKED_PAGE.replace("{lang}", lang).replace("{title}", title).replace("{text}", text);
+    Reply::new(401, "text/html; charset=utf-8", NO_STORE, page.into())
+}
+
 fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply {
     if req.path == "/icona.png" {
         return Reply::new(200, "image/png", "max-age=86400", ICON.to_vec());
@@ -689,7 +711,7 @@ fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply 
     if req.path == "/entra" {
         let k = req.query.split('&').find_map(|kv| kv.strip_prefix("k=")).unwrap_or("");
         if !same_token(&key, k) {
-            return Reply::new(401, "text/html; charset=utf-8", NO_STORE, LOCKED.into());
+            return locked(&req.language);
         }
         return Reply::new(303, "text/plain", NO_STORE, Vec::new())
             .with("Location", "/")
@@ -697,7 +719,7 @@ fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply 
     }
     if !same_token(&key, cookie_token(&req.cookie)) {
         return match req.path.as_str() {
-            "/" => Reply::new(401, "text/html; charset=utf-8", NO_STORE, LOCKED.into()),
+            "/" => locked(&req.language),
             _ => Reply::text(401, "Accesso negato"),
         };
     }
@@ -932,6 +954,17 @@ mod tests {
         assert!(same_token(&a, &a) && !same_token(&a, &b) && !same_token("", "") && !same_token(&a, &a[..31]));
         assert_eq!(cookie_token("x=1; lumeteca=abc; y=2"), "abc");
         assert_eq!(cookie_token("lumetecax=abc"), "");
+    }
+
+    #[test]
+    fn locked_page_language() {
+        let page = |accept: &str| match locked(accept).body {
+            Body::Bytes(b) => String::from_utf8(b).unwrap(),
+            Body::File(_) => unreachable!(),
+        };
+        assert!(page("de-DE,de;q=0.9,en;q=0.8").contains("nicht verbunden"));
+        assert!(page("ja, pt-BR;q=0.5").contains(r#"lang="pt""#));
+        assert!(page("ja").contains("not connected") && page("é").contains("not connected"));
     }
 
     #[test]

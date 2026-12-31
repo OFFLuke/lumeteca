@@ -5,6 +5,7 @@ import { docs, docsVersion } from "../lib/docs.svelte";
 import { app, SECTIONS, type Section } from "../lib/state.svelte";
 import { library } from "./data.svelte";
 import { nav } from "./nav.svelte";
+import { tr } from "../lib/i18n";
 
 export const ofSection = (id: Section) => library.all.filter(SECTIONS[id].test);
 export const ofPerson = (id: number): Asset[] => {
@@ -26,7 +27,7 @@ export const openSection = (id: Section) =>
   nav.push({ kind: "grid", title: SECTIONS[id].label, items: () => ofSection(id), start: "end" });
 
 export const openPerson = (p: Person) =>
-  nav.push({ kind: "grid", title: p.name ?? "Persona senza nome", items: () => ofPerson(p.id), start: "end" });
+  nav.push({ kind: "grid", title: p.name ?? tr("Persona senza nome"), items: () => ofPerson(p.id), start: "end" });
 
 export function openAlbum(a: Album) {
   if (a.kind === 1) nav.push({ kind: "folder", id: a.id });

@@ -2,6 +2,8 @@
 import { F, type Asset, type SearchDoc } from "./api";
 import { docs, docsVersion } from "./docs.svelte";
 import { placeOf } from "./places";
+import { locale } from "./i18n";
+import { list, words, type RelativeDay, type SearchWords } from "./i18n/search-words";
 import { app, SECTIONS, type Section } from "./state.svelte";
 
 export type RuleField =
@@ -35,6 +37,8 @@ interface Entry {
   cam: string;
   city: string;
   country: string;
+  /** nomi italiani del luogo, se diversi */
+  aka: string[];
   ocr: string;
   /** testi scritti o scelti dall'utente, più il luogo */
   own: string;
@@ -59,10 +63,11 @@ function entryOf(d: SearchDoc): Entry {
     cam: norm(d.cam ?? ""),
     city: norm(place?.city ?? ""),
     country: norm(place?.country ?? ""),
+    aka: (place?.aka ?? []).map(norm),
     ocr: norm(d.ocr ?? ""),
   };
   // l'a capo separa i campi: una frase non può stare a cavallo di due
-  const own = [e.title, e.caption, ...e.keywords, e.city, e.country].join("\n");
+  const own = [e.title, e.caption, ...e.keywords, e.city, e.country, ...e.aka].join("\n");
   return { ...e, own, all: [own, e.name, e.cam, e.ocr].join("\n"), labels };
 }
 
@@ -91,19 +96,22 @@ function textIndex() {
 
 // --------------------------------------------------------------------------- date
 
-export const MONTHS = [
-  "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
-  "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
-];
+const monthName = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+const MONTHS = Array.from({ length: 12 }, (_, m) => monthName.format(Date.UTC(2023, m, 1)));
+const MONTH_WORDS = MONTHS.map((m) => norm(m).trim());
+
 /** mesi interi (0 = gennaio) */
-const SEASONS: Record<string, number[]> = { primavera: [2, 3, 4], estate: [5, 6, 7], autunno: [8, 9, 10], inverno: [11, 0, 1] };
+const SEASONS = { spring: [2, 3, 4], summer: [5, 6, 7], autumn: [8, 9, 10], winter: [11, 0, 1] };
+/** paesi dell'emisfero sud: lì l'estate comincia a dicembre */
+const SOUTH = /-(AR|AU|BO|BR|CL|MZ|NZ|PE|PY|UY|ZA)$/i.test(locale) ? 6 : 0;
 /** [mese, giorno] */
-const FEASTS: Record<string, [number, number][]> = {
-  natale: [[11, 24], [11, 25], [11, 26]],
-  capodanno: [[11, 31], [0, 1]],
-  ferragosto: [[7, 15]],
+const FEASTS: Record<keyof SearchWords["feasts"], [number, number][]> = {
+  christmas: [[11, 24], [11, 25], [11, 26]],
+  newYear: [[11, 31], [0, 1]],
+  valentine: [[1, 14]],
   halloween: [[9, 31]],
-  "san valentino": [[1, 14]],
+  august15: [[7, 15]],
 };
 
 const DAY = 86400;
@@ -117,28 +125,23 @@ export function today() {
 }
 
 /** Primo e ultimo giorno (compresi) delle espressioni relative a oggi. */
-function relativeDays(phrase: string): [number, number] | null {
+function relativeDays(day: RelativeDay): [number, number] {
   const now = today();
   const d = new Date(now * DAY * 1000);
   const [y, m] = [d.getUTCFullYear(), d.getUTCMonth()];
   const monday = now - ((d.getUTCDay() + 6) % 7);
-  switch (phrase) {
-    case "oggi": return [now, now];
-    case "ieri": return [now - 1, now - 1];
-    case "altro ieri": return [now - 2, now - 2];
-    case "questa settimana": return [monday, now];
-    case "settimana scorsa":
-    case "scorsa settimana": return [monday - 7, monday - 1];
-    case "ultima settimana": return [now - 6, now];
-    case "questo mese": return [dayNumber(y, m, 1), now];
-    case "mese scorso":
-    case "scorso mese": return [dayNumber(y, m - 1, 1), dayNumber(y, m, 1) - 1];
-    case "quest anno":
-    case "questo anno": return [dayNumber(y, 0, 1), now];
-    case "anno scorso":
-    case "scorso anno": return [dayNumber(y - 1, 0, 1), dayNumber(y, 0, 1) - 1];
+  switch (day) {
+    case "today": return [now, now];
+    case "yesterday": return [now - 1, now - 1];
+    case "beforeYesterday": return [now - 2, now - 2];
+    case "thisWeek": return [monday, now];
+    case "lastWeek": return [monday - 7, monday - 1];
+    case "last7Days": return [now - 6, now];
+    case "thisMonth": return [dayNumber(y, m, 1), now];
+    case "lastMonth": return [dayNumber(y, m - 1, 1), dayNumber(y, m, 1) - 1];
+    case "thisYear": return [dayNumber(y, 0, 1), now];
+    case "lastYear": return [dayNumber(y - 1, 0, 1), dayNumber(y, 0, 1) - 1];
   }
-  return null;
 }
 
 // ------------------------------------------------------------------------- ricerca
@@ -161,52 +164,75 @@ const onDates = (dates: [number, number][]): Test => (a) => {
   return dates.some((x) => x[0] === m && x[1] === day) && hasDate(a);
 };
 
-const TYPE_WORDS: Partial<Record<Section, string[]>> = {
-  favorites: ["preferito", "preferita", "preferite"],
-  videos: ["filmato", "filmati"],
-  selfies: ["autoscatto", "autoscatti"],
-  screenshots: ["schermata", "schermate", "screenshot", "istantanea", "istantanee", "istantanea schermo"],
-  panoramas: ["panoramica", "panorama", "panorami"],
-  portraits: ["ritratto"],
-  "long-exposure": ["lunghe esposizioni"],
-  timelapse: ["timelapse"],
-  "slow-motion": ["rallentatore", "slowmotion"],
-  cinematic: ["cinematografico", "cinematografici"],
-  bursts: ["sequenza", "raffica", "raffiche"],
-  "screen-recordings": ["registrazione schermo", "registrazione dello schermo", "registrazioni dello schermo"],
-  raw: [],
-  "dual-camera": ["acquisizioni doppie"],
-  nodate: [],
-};
-const TYPES = Object.keys(TYPE_WORDS) as Section[];
+const TYPES: Section[] = [
+  "favorites", "videos", "selfies", "screenshots", "panoramas", "portraits", "long-exposure", "timelapse", "slow-motion",
+  "cinematic", "bursts", "screen-recordings", "raw", "dual-camera", "nodate",
+];
+
+/** Parole come sono scritte, senza gli articoli attaccati con l'apostrofo. */
+const splitWords = (s: string) =>
+  s
+    .split(/\s+/)
+    .map((w) => (words.elision ? w.replace(words.elision, "") : w))
+    .filter((w) => norm(w).trim());
+const canonical = (s: string) => splitWords(s).map((w) => norm(w).trim()).join(" ");
 
 /** Espressioni con un significato proprio (tipi, mesi, stagioni, feste) → filtro. */
 const VOCABULARY = new Map<string, Test>();
-for (const s of TYPES)
-  for (const w of [norm(SECTIONS[s].label).trim(), ...TYPE_WORDS[s]!]) VOCABULARY.set(w, inSection(s));
-for (const w of ["foto", "fotografia", "fotografie"]) VOCABULARY.set(w, (a) => a.k === 0);
-for (const w of ["modificata", "modificate", "modificato", "modificati"]) VOCABULARY.set(w, (a) => !!(a.f & F.EDITED));
-MONTHS.forEach((name, m) => VOCABULARY.set(name, inMonths([m])));
-for (const [name, months] of Object.entries(SEASONS)) VOCABULARY.set(name, inMonths(months));
-for (const [name, dates] of Object.entries(FEASTS)) VOCABULARY.set(name, onDates(dates));
+const RELATIVE = new Map<string, RelativeDay>();
+/** parole dell'espressione più lunga */
+let longest = 3;
+function phrases(texts: string[], put: (phrase: string) => void) {
+  for (const text of texts) {
+    const phrase = canonical(text);
+    longest = Math.max(longest, phrase.split(" ").length);
+    put(phrase);
+  }
+}
+const means = (texts: string[], test: Test) => phrases(texts, (p) => VOCABULARY.set(p, test));
 
-const STOPWORDS = new Set(
-  "a ad al allo alla ai agli alle con da dal dallo dalla dai dalle di del dello della dei degli delle e ed i il in la le lo gli nel nello nella nei negli nelle per su sul sullo sulla sui sulle un uno una".split(" "),
-);
+for (const s of TYPES) means([SECTIONS[s].label, ...list(words.types[s])], inSection(s));
+means(list(words.photo), (a) => a.k === 0);
+means(list(words.edited), (a) => !!(a.f & F.EDITED));
+MONTHS.forEach((name, m) => means([name], inMonths([m])));
+for (const [k, months] of Object.entries(SEASONS))
+  means(list(words.seasons[k as keyof typeof SEASONS]), inMonths(months.map((m) => (m + SOUTH) % 12)));
+for (const [k, dates] of Object.entries(FEASTS)) means(list(words.feasts[k as keyof typeof FEASTS]), onDates(dates));
+for (const [k, texts] of Object.entries(words.relative)) phrases(list(texts), (p) => RELATIVE.set(p, k as RelativeDay));
+
+const STOPWORDS = new Set(words.stopwords.split(" ").map((w) => norm(w).trim()));
 
 const isYear = (w: string | undefined) => !!w && /^(19|20)\d\d$/.test(w);
-const isDay = (w: string | undefined) => !!w && /^\d{1,2}$/.test(w) && +w >= 1 && +w <= 31;
+/** Giorno del mese, anche come ordinale ("1º", "15th", "1er"); 0 se non lo è. */
+function dayIn(w: string | undefined) {
+  const n = +(/^(\d{1,2})(?:st|nd|rd|th|er|e|º|ª)?$/.exec(w ?? "")?.[1] ?? 0);
+  return n <= 31 ? n : 0;
+}
 
-/** Mese per esteso, o le prime tre lettere quando il contesto (giorno o anno) toglie ogni dubbio. */
+/** Mese per esteso, o le prime lettere quando il contesto (giorno o anno) toglie ogni dubbio. */
 function monthOf(w: string | undefined, short: boolean) {
   if (!w) return -1;
-  return MONTHS.findIndex((m) => m === w || (short && w.length === 3 && m.startsWith(w)));
+  const m = MONTH_WORDS.indexOf(w);
+  if (m >= 0 || !short || w.length < 3) return m;
+  const starts = MONTH_WORDS.filter((x) => x.startsWith(w));
+  return starts.length === 1 ? MONTH_WORDS.indexOf(starts[0]) : -1;
 }
+
+/** Negli Stati Uniti il mese sta prima del giorno. */
+const MONTH_FIRST = (() => {
+  const parts = new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric" }).formatToParts(0).map((p) => p.type);
+  return parts.indexOf("month") < parts.indexOf("day");
+})();
 
 /** Data numerica: 15/8/2023, 15-08-2023, 2023-08-15, 8/2023. */
 function numericDate(raw: string): Test | null {
   let m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(raw);
-  if (m) return inDays(dayNumber(+m[3], +m[2] - 1, +m[1]), dayNumber(+m[3], +m[2] - 1, +m[1]));
+  if (m) {
+    let [day, month] = MONTH_FIRST ? [+m[2], +m[1]] : [+m[1], +m[2]];
+    if (month > 12) [day, month] = [month, day];
+    const n = dayNumber(+m[3], month - 1, day);
+    return inDays(n, n);
+  }
   m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
   if (m) return inDays(dayNumber(+m[1], +m[2] - 1, +m[3]), dayNumber(+m[1], +m[2] - 1, +m[3]));
   m = /^(\d{1,2})[/-](\d{4})$/.exec(raw);
@@ -218,23 +244,27 @@ function numericDate(raw: string): Test | null {
 function meaningAt(raw: string[], words: string[], i: number): { test: Test; len: number } | null {
   const numeric = numericDate(raw[i]);
   if (numeric) return { test: numeric, len: 1 };
-  if (isDay(words[i])) {
-    const m = monthOf(words[i + 1], true);
-    if (m >= 0) return { test: onDates([[m, +words[i]]]), len: 2 };
+  const day = dayIn(words[i]);
+  if (day) {
+    // "15 agosto", "15 de agosto", "15th of August"
+    const next = STOPWORDS.has(words[i + 1]) ? 2 : 1;
+    const m = monthOf(words[i + next], next === 1);
+    if (m >= 0) return { test: onDates([[m, day]]), len: next + 1 };
   }
-  for (let len = Math.min(3, words.length - i); len > 0; len--) {
+  // "August 15"
+  const month = monthOf(words[i], true);
+  const after = dayIn(words[i + 1]);
+  if (month >= 0 && after) return { test: onDates([[month, after]]), len: 2 };
+  for (let len = Math.min(longest, words.length - i); len > 0; len--) {
     const phrase = words.slice(i, i + len).join(" ");
     const test = VOCABULARY.get(phrase);
     if (test) return { test, len };
-    const days = relativeDays(phrase);
-    if (days) return { test: inDays(...days), len };
+    const relative = RELATIVE.get(phrase);
+    if (relative) return { test: inDays(...relativeDays(relative)), len };
   }
   if (isYear(words[i])) return { test: inYear(+words[i]), len: 1 };
   // "ago 2023"
-  if (isYear(words[i + 1])) {
-    const m = monthOf(words[i], true);
-    if (m >= 0) return { test: inMonths([m]), len: 1 };
-  }
+  if (month >= 0 && isYear(words[i + 1])) return { test: inMonths([month]), len: 1 };
   return null;
 }
 
@@ -269,10 +299,7 @@ function parse(query: string): Term[] {
       if (phrase.trim()) texts.push(textTerm(p === parts.length - 1 ? phrase.trimEnd() : phrase, "all"));
       return;
     }
-    const raw = part
-      .split(/\s+/)
-      .map((w) => w.replace(/^(?:l|d|un|al|dal|del|nel|sul|all|dall|dell|nell|sull)['’](?=.)/i, ""))
-      .filter((w) => norm(w).trim());
+    const raw = splitWords(part);
     const words = raw.map((w) => norm(w).trim());
     // l'ultima parola si sta ancora scrivendo: può essere l'inizio di un mese o di un tipo
     const typing = p === parts.length - 1 && !/\s$/.test(part);
@@ -287,7 +314,7 @@ function parse(query: string): Term[] {
       }
       const rest = words.slice(i).join(" ");
       const starts =
-        typing && rest.length >= 3 && words.length - i <= 3
+        typing && rest.length >= 3 && words.length - i <= longest
           ? [...VOCABULARY].filter(([k]) => k.startsWith(rest)).map(([, test]) => test)
           : [];
       if (starts.length) {
@@ -400,7 +427,7 @@ function ruleTerm({ field, op, value, value2 }: Rule): Term | null {
           case "caption": return [e.caption];
           case "keyword": return e.keywords;
           case "camera": return [e.cam];
-          case "place": return [e.city, e.country];
+          case "place": return [e.city, e.country, ...e.aka];
           case "text": return [e.ocr];
         }
       };
@@ -438,6 +465,7 @@ interface Candidate {
 /** Tutto quello che si può suggerire per queste foto: da calcolare una volta, non a ogni lettera. */
 export function suggestionCandidates(assets: Asset[]): Candidate[] {
   const idx = textIndex();
+  const byMonth = new Map<number, number>();
   const tally = { place: new Map<string, number>(), keyword: new Map<string, number>(), date: new Map<string, number>() };
   const add = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) ?? 0) + 1);
   const persons = new Map<number, number>();
@@ -445,10 +473,10 @@ export function suggestionCandidates(assets: Asset[]): Candidate[] {
   for (const a of assets) {
     if (hasDate(a)) {
       const d = new Date(a.t * 1000);
-      const [y, m] = [d.getUTCFullYear(), MONTHS[d.getUTCMonth()]];
+      const [y, m] = [d.getUTCFullYear(), d.getUTCMonth()];
       add(tally.date, String(y));
-      add(tally.date, m);
-      add(tally.date, `${m} ${y}`);
+      add(tally.date, MONTHS[m]);
+      byMonth.set(y * 12 + m, (byMonth.get(y * 12 + m) ?? 0) + 1);
     }
     for (const s of TYPES) if (SECTIONS[s].test(a)) types.set(s, (types.get(s) ?? 0) + 1);
     for (const p of docs.persons.get(a.id) ?? []) persons.set(p, (persons.get(p) ?? 0) + 1);
@@ -462,6 +490,7 @@ export function suggestionCandidates(assets: Asset[]): Candidate[] {
   for (const p of app.persons) if (p.name?.trim()) push("person", p.name.trim(), persons.get(p.id) ?? 0);
   for (const [k, n] of tally.place) push("place", k, n);
   for (const [k, n] of tally.date) push("date", k, n);
+  for (const [k, n] of byMonth) push("date", monthYear.format(Date.UTC(Math.floor(k / 12), k % 12, 1)), n);
   for (const [s, n] of types) push("type", SECTIONS[s].label, n);
   for (const [k, n] of tally.keyword) push("keyword", k, n);
   return out.filter((c) => c.weight > 0);
@@ -477,7 +506,7 @@ export function suggest(query: string, assets: Asset[], candidates: Candidate[],
 
   const out: Suggestion[] = [];
   const taken = new Set<string>();
-  for (let n = Math.min(3, tail.length); n > 0; n--) {
+  for (let n = Math.min(longest, tail.length); n > 0; n--) {
     const needle = norm(tail.slice(-n).join(" ")).trimEnd();
     if (!needle || (n === 1 && STOPWORDS.has(needle.trim()))) continue;
     const before = [q0.slice(0, closed).trim(), ...tail.slice(0, -n)].filter(Boolean).join(" ");
@@ -492,6 +521,10 @@ export function suggest(query: string, assets: Asset[], candidates: Candidate[],
       taken.add(key);
       const free = c.kind === "date" || c.kind === "type" || !/\s/.test(c.label);
       const q = [before, free ? c.label : `"${c.label}"`].filter(Boolean).join(" ");
+      // "agosto 2025" si trova sia intero sia completando "2025": basta una volta
+      const same = `${c.kind}=${norm(q)}`;
+      if (taken.has(same)) continue;
+      taken.add(same);
       const count = searchAssets(q, assets).length;
       if (count) out.push({ kind: c.kind, label: c.label, query: q, count });
     }

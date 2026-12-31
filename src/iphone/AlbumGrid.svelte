@@ -4,6 +4,7 @@
   import Icon from "../components/Icon.svelte";
   import Thumb from "../components/Thumb.svelte";
   import { childrenOf, ofAlbum, openAlbum } from "./lists";
+  import { num, plural, tr } from "../lib/i18n";
 
   let { albums }: { albums: Album[] } = $props();
   const ICONS = ["album", "folder", "smart-album"];
@@ -24,7 +25,7 @@
       <strong>{a.name}</strong>
       <small>
         {#if a.kind}<Icon name={ICONS[a.kind]} size={13} />{/if}
-        {a.kind === 1 ? `${childrenOf(a.id).length} album` : n.toLocaleString("it-IT")}
+        {a.kind === 1 ? plural(childrenOf(a.id).length, "album|uno", "album|più") : num(n)}
       </small>
     </button>
   {/each}

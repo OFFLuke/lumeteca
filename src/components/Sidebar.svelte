@@ -7,6 +7,7 @@
   import { DONATIONS_OPEN } from "../lib/donations";
   import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
+  import { num, tr } from "../lib/i18n";
 
   let { onchangelibrary }: { onchangelibrary: () => void } = $props();
 
@@ -14,15 +15,15 @@
   /** voci sempre visibili, anche quando sono vuote */
   const ALWAYS = new Set<Section>(["library", "favorites", "people", "places", "memories", "duplicates", "hidden", "trash"]);
   const MAIN: { title: string; items: Item[] }[] = [
-    { title: "Foto", items: [{ id: "library", icon: "library" }, { id: "favorites", icon: "heart" }] },
+    { title: tr("Foto|sezione"), items: [{ id: "library", icon: "library" }, { id: "favorites", icon: "heart" }] },
     {
-      title: "Raccolte",
+      title: tr("Raccolte"),
       items: [{ id: "people", icon: "people" }, { id: "places", icon: "map" }, { id: "memories", icon: "memories" }],
     },
   ];
   const REST: { title: string; items: Item[] }[] = [
     {
-      title: "Tipi di media",
+      title: tr("Tipi di media"),
       items: [
         { id: "videos", icon: "video" },
         { id: "selfies", icon: "selfie" },
@@ -40,7 +41,7 @@
       ],
     },
     {
-      title: "Altro",
+      title: tr("Altro|sezione"),
       items: [
         { id: "nodate", icon: "nodate" },
         { id: "duplicates", icon: "duplicates" },
@@ -101,9 +102,9 @@
       x: r.left,
       y: r.bottom + 4,
       entries: [
-        { label: "Nuovo album…", icon: "album", run: create(0) },
-        { label: "Nuova cartella…", icon: "folder", run: create(1) },
-        { label: "Nuovo album smart…", icon: "smart-album", run: create(2) },
+        { label: tr("Nuovo album…"), icon: "album", run: create(0) },
+        { label: tr("Nuova cartella…"), icon: "folder", run: create(1) },
+        { label: tr("Nuovo album smart…"), icon: "smart-album", run: create(2) },
       ],
     };
   }
@@ -115,11 +116,11 @@
       y: e.clientY,
       entries: [
         {
-          label: a.kind === 2 ? "Modifica o sposta…" : "Rinomina o sposta…",
+          label: a.kind === 2 ? tr("Modifica o sposta…") : tr("Rinomina o sposta…"),
           icon: "edit",
           run: () => (app.dialog = { kind: "album", albumKind: a.kind, ids: [], edit: a }),
         },
-        { label: "Elimina…", icon: "trash", danger: true, run: () => deleteAlbum(a) },
+        { label: tr("Elimina…"), icon: "trash", danger: true, run: () => deleteAlbum(a) },
       ],
     };
   }
@@ -136,11 +137,11 @@
     const out: { label: string; pct: number }[] = [];
     const add = (label: string, done: number, total: number) =>
       out.push({ label: `${label} ${done}/${total}`, pct: Math.max(3, Math.round((done / total) * 100)) });
-    if (app.job) add(app.job.job === "export" ? "Esportazione" : "Importazione", app.job.done, app.job.total);
-    if (app.progress?.phase === "files") out.push({ label: "Ricerca file…", pct: 5 });
-    else if (app.progress?.phase === "meta" && app.progress.total) add("Lettura metadati", app.progress.done, app.progress.total);
-    else if (app.faceProgress?.total) add("Riconoscimento volti", app.faceProgress.done, app.faceProgress.total);
-    else if (app.analysis?.total) add("Lettura dei testi", app.analysis.done, app.analysis.total);
+    if (app.job) add(app.job.job === "export" ? tr("Esportazione") : tr("Importazione"), app.job.done, app.job.total);
+    if (app.progress?.phase === "files") out.push({ label: tr("Ricerca file…"), pct: 5 });
+    else if (app.progress?.phase === "meta" && app.progress.total) add(tr("Lettura metadati"), app.progress.done, app.progress.total);
+    else if (app.faceProgress?.total) add(tr("Riconoscimento volti"), app.faceProgress.done, app.faceProgress.total);
+    else if (app.analysis?.total) add(tr("Lettura dei testi"), app.analysis.done, app.analysis.total);
     return out;
   });
 </script>
@@ -155,7 +156,7 @@
   >
     <span class="ic"><Icon name={it.icon} /></span>
     <span class="label">{SECTIONS[it.id].label}</span>
-    {#if count}<span class="count">{count.toLocaleString("it-IT")}</span>{/if}
+    {#if count}<span class="count">{num(count)}</span>{/if}
   </button>
 {/snippet}
 
@@ -176,7 +177,7 @@
         class="fold"
         class:open
         aria-expanded={open}
-        aria-label="{open ? 'Chiudi' : 'Apri'} la cartella {a.name}"
+        aria-label={open ? tr("Chiudi la cartella {0}", a.name) : tr("Apri la cartella {0}", a.name)}
         onclick={() => toggle(a.id)}><Icon name="right" size={11} /></button
       >
     {:else}
@@ -195,7 +196,7 @@
       <span class="label">{a.name}</span>
       {#if a.kind === 0}<span class="count">{a.ids.filter((id) => stats.visible.has(id)).length}</span>{/if}
     </button>
-    <button class="more" title="Altre azioni" aria-label="Azioni per {a.name}" onclick={(e) => albumMenu(e, a)}>
+    <button class="more" title={tr("Altre azioni")} aria-label={tr("Azioni per {0}", a.name)} onclick={(e) => albumMenu(e, a)}>
       <Icon name="more" size={15} />
     </button>
   </div>
@@ -209,29 +210,29 @@
     {#each MAIN as g}{@render group(g)}{/each}
 
     <h3 class="with-add">
-      Album
-      <button class="add" title="Nuovo album o cartella" aria-label="Nuovo album o cartella" aria-haspopup="menu" onclick={createMenu}>
+      {tr("Album")}
+      <button class="add" title={tr("Nuovo album o cartella")} aria-label={tr("Nuovo album o cartella")} aria-haspopup="menu" onclick={createMenu}>
         <Icon name="plus" size={14} />
       </button>
     </h3>
     {#each childrenOf(null) as a (a.id)}
       {@render albumRow(a, 0)}
     {:else}
-      <p class="none">Nessun album</p>
+      <p class="none">{tr("Nessun album")}</p>
     {/each}
 
     {#each REST as g}{@render group(g)}{/each}
     <button class="item" onclick={() => (app.dialog = { kind: "import" })}>
       <span class="ic"><Icon name="import" /></span>
-      <span class="label">Importa…</span>
+      <span class="label">{tr("Importa…")}</span>
     </button>
     <button class="item" onclick={() => (app.dialog = { kind: "phone" })}>
       <span class="ic"><Icon name="screenshots" /></span>
-      <span class="label">iPhone…</span>
+      <span class="label">{tr("iPhone…")}</span>
     </button>
     <button class="item" onclick={() => (app.dialog = { kind: "about" })}>
       <span class="ic"><Icon name="info" /></span>
-      <span class="label">{DONATIONS_OPEN ? "Informazioni e donazioni…" : "Informazioni…"}</span>
+      <span class="label">{DONATIONS_OPEN ? tr("Informazioni e donazioni…") : tr("Informazioni…")}</span>
     </button>
   </div>
 
@@ -247,8 +248,8 @@
         <strong>{libName}</strong>
         <span>{plural(stats.visible.size, "elemento", "elementi")}</span>
       </div>
-      <button class="icon-btn" title="Aggiorna libreria" aria-label="Aggiorna libreria" onclick={() => api.rescan()}><Icon name="refresh" size={16} /></button>
-      <button class="icon-btn" title="Cambia libreria" aria-label="Cambia libreria" onclick={onchangelibrary}><Icon name="folder" size={16} /></button>
+      <button class="icon-btn" title={tr("Aggiorna libreria")} aria-label={tr("Aggiorna libreria")} onclick={() => api.rescan()}><Icon name="refresh" size={16} /></button>
+      <button class="icon-btn" title={tr("Cambia libreria")} aria-label={tr("Cambia libreria")} onclick={onchangelibrary}><Icon name="folder" size={16} /></button>
     </div>
   </div>
 </nav>

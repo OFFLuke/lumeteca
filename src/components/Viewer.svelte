@@ -10,16 +10,17 @@
   import { onDestroy, untrack } from "svelte";
   import Filmstrip from "./Filmstrip.svelte";
   import Icon from "./Icon.svelte";
+  import { locale, num, tr, trError } from "../lib/i18n";
 
   // stessa numerazione di `SRC_*` in src-tauri/src/meta.rs
   const DATE_SRC: Record<number, string> = {
-    0: "Data del file: nessuna data di scatto nei metadati",
-    1: "Data di scatto dai metadati EXIF",
-    2: "Data di registrazione dai metadati del video",
-    3: "Data di scatto dai metadati XMP",
-    4: "Data ricavata dal nome del file",
-    5: "Data di modifica registrata nell'EXIF (manca quella di scatto)",
-    6: "Data impostata da te (il file originale non è stato modificato)",
+    0: tr("Data del file: nessuna data di scatto nei metadati"),
+    1: tr("Data di scatto dai metadati EXIF"),
+    2: tr("Data di registrazione dai metadati del video"),
+    3: tr("Data di scatto dai metadati XMP"),
+    4: tr("Data ricavata dal nome del file"),
+    5: tr("Data di modifica registrata nell'EXIF (manca quella di scatto)"),
+    6: tr("Data impostata da te (il file originale non è stato modificato)"),
   };
 
   let { list, index = $bindable() }: { list: Asset[]; index: number } = $props();
@@ -140,11 +141,11 @@
   }
 
   const MENU: { label: string; icon: string; run: () => void }[] = [
-    { label: "Esporta…", icon: "export", run: () => { app.dialog = { kind: "export", ids: [asset.id] }; } },
-    { label: "Copia", icon: "copy", run: () => copyFiles([asset.id]) },
-    { label: "Aggiungi ad album…", icon: "album", run: () => { app.dialog = { kind: "add-to-album", ids: [asset.id] }; } },
-    { label: "Presentazione da qui", icon: "play", run: () => { app.slideshow = { list, index }; } },
-    { label: "Mostra in Esplora file", icon: "folder", run: () => run(() => api.reveal(asset.id)) },
+    { label: tr("Esporta…"), icon: "export", run: () => { app.dialog = { kind: "export", ids: [asset.id] }; } },
+    { label: tr("Copia"), icon: "copy", run: () => copyFiles([asset.id]) },
+    { label: tr("Aggiungi ad album…"), icon: "album", run: () => { app.dialog = { kind: "add-to-album", ids: [asset.id] }; } },
+    { label: tr("Presentazione da qui"), icon: "play", run: () => { app.slideshow = { list, index }; } },
+    { label: tr("Mostra in Esplora file"), icon: "folder", run: () => run(() => api.reveal(asset.id)) },
   ];
   let menuOpen = $state(false);
   let menuBox: HTMLDivElement;
@@ -233,7 +234,7 @@
   }
 
   async function copyOcr() {
-    if (await run(() => navigator.clipboard.writeText(detail!.ocr!))) app.toast = { text: "Testo copiato" };
+    if (await run(() => navigator.clipboard.writeText(detail!.ocr!))) app.toast = { text: tr("Testo copiato") };
   }
 
   const place = $derived(detail && detail.lat !== null && detail.lon !== null ? placeOf(detail.lat, detail.lon) : null);
@@ -261,7 +262,7 @@
   async function saveDate() {
     const t = Date.parse(dateValue + ":00Z") / 1000;
     if (!Number.isFinite(t)) {
-      dateError = "Inserisci una data e un'ora";
+      dateError = tr("Inserisci una data e un'ora");
       return;
     }
     const a = asset;
@@ -269,7 +270,7 @@
     try {
       await api.setDate(a.id, t);
     } catch (e) {
-      dateError = String(e);
+      dateError = trError(e);
       return;
     }
     a.t = t;
@@ -475,7 +476,7 @@
     const out: string[] = [];
     if (detail.iso) out.push(`ISO ${detail.iso}`);
     if (detail.focal35 || detail.focal) out.push(`${detail.focal35 ?? Math.round(detail.focal!)} mm`);
-    if (detail.fnumber) out.push(`ƒ${detail.fnumber.toFixed(1).replace(".", ",")}`);
+    if (detail.fnumber) out.push(`ƒ${num(detail.fnumber, 1)}`);
     if (detail.exposure) out.push(`${detail.exposure} s`);
     return out;
   });
@@ -484,15 +485,15 @@
   const mediaTypes = $derived.by(() => {
     if (!detail) return [] as string[];
     const out: string[] = [];
-    if (detail.portrait) out.push("Ritratto");
-    if (detail.long_exposure) out.push("Lunga esposizione");
-    if (detail.timelapse) out.push("Time-lapse");
-    if (detail.slow_motion) out.push("Slow motion");
-    if (detail.cinematic) out.push("Cinema");
-    if (detail.burst) out.push("Sequenza");
-    if (detail.screen_recording) out.push("Registrazione schermo");
+    if (detail.portrait) out.push(tr("Ritratto"));
+    if (detail.long_exposure) out.push(tr("Lunga esposizione"));
+    if (detail.timelapse) out.push(tr("Time-lapse"));
+    if (detail.slow_motion) out.push(tr("Slow motion"));
+    if (detail.cinematic) out.push(tr("Cinema"));
+    if (detail.burst) out.push(tr("Sequenza"));
+    if (detail.screen_recording) out.push(tr("Registrazione schermo"));
     if (detail.raw) out.push("RAW");
-    if (detail.dual_camera) out.push("Acquisizione doppia");
+    if (detail.dual_camera) out.push(tr("Acquisizione doppia"));
     return out;
   });
 </script>
@@ -503,20 +504,20 @@
   onblur={() => (peek = false)}
 />
 
-<div class="viewer" role="dialog" aria-modal="true" aria-label="Visore">
+<div class="viewer" role="dialog" aria-modal="true" aria-label={tr("Visore")}>
   <header>
-    <button class="icon-btn" title="Chiudi (Esc)" aria-label="Chiudi" onclick={close}><Icon name="close" /></button>
+    <button class="icon-btn" title={tr("Chiudi (Esc)")} aria-label={tr("Chiudi")} onclick={close}><Icon name="close" /></button>
     <div class="title">
       {#if noDate}
-        <strong>Senza data</strong>
-        <span>{asset.k === 1 ? "Video" : "Foto"} senza data di scatto</span>
+        <strong>{tr("Senza data")}</strong>
+        <span>{asset.k === 1 ? tr("Video senza data di scatto") : tr("Foto senza data di scatto")}</span>
       {:else}
         <strong>{dayLabel(asset.t)}</strong>
         <span>{timeLabel(asset.t)}</span>
       {/if}
     </div>
     {#if faces.some((f) => f.name)}
-      <button class="who" title="Persone nella foto" aria-label="Persone nella foto" onclick={() => (showInfo = true)}>
+      <button class="who" title={tr("Persone nella foto")} aria-label={tr("Persone nella foto")} onclick={() => (showInfo = true)}>
         {#each faces.filter((f) => f.name).slice(0, 4) as f (f.id)}
           <img src={faceUrl(f.id)} alt={f.name} />
         {/each}
@@ -526,8 +527,8 @@
       <button
         class="icon-btn"
         class:on={peek}
-        title="Tieni premuto per vedere l'originale"
-        aria-label="Tieni premuto per vedere l'originale"
+        title={tr("Tieni premuto per vedere l'originale")}
+        aria-label={tr("Tieni premuto per vedere l'originale")}
         aria-pressed={peek}
         onpointerdown={(e) => e.button === 0 && (peek = origWanted = true)}
         onpointerup={() => (peek = false)}
@@ -541,31 +542,31 @@
       </button>
     {/if}
     {#if canEdit}
-      <button class="btn edit" title="Modifica (E)" onclick={() => (app.editing = asset)}><Icon name="edit" size={15} /> Modifica</button>
+      <button class="btn edit" title={tr("Modifica (E)")} onclick={() => (app.editing = asset)}><Icon name="edit" size={15} /> {tr("Modifica")}</button>
     {/if}
     <button
       class="icon-btn heart"
       class:on={!!(asset.f & F.FAV)}
-      title="Preferito (.)"
-      aria-label="Preferito"
+      title={tr("Preferito (.)")}
+      aria-label={tr("Preferito")}
       aria-pressed={!!(asset.f & F.FAV)}
       onclick={toggleFavorite}
     >
       <Icon name="heart" fill={!!(asset.f & F.FAV)} />
     </button>
-    <button class="icon-btn" class:on={showInfo} title="Info (I)" aria-label="Info" aria-pressed={showInfo} onclick={() => (showInfo = !showInfo)}>
+    <button class="icon-btn" class:on={showInfo} title={tr("Info (I)")} aria-label={tr("Info")} aria-pressed={showInfo} onclick={() => (showInfo = !showInfo)}>
       <Icon name="info" />
     </button>
     {#if trashed}
-      <button class="icon-btn" title="Recupera" aria-label="Recupera" onclick={() => leave(restore, F.TRASHED)}><Icon name="restore" /></button>
-      <button class="icon-btn" title="Elimina definitivamente (Canc)" aria-label="Elimina definitivamente" onclick={remove}>
+      <button class="icon-btn" title={tr("Recupera")} aria-label={tr("Recupera")} onclick={() => leave(restore, F.TRASHED)}><Icon name="restore" /></button>
+      <button class="icon-btn" title={tr("Elimina definitivamente (Canc)")} aria-label={tr("Elimina definitivamente")} onclick={remove}>
         <Icon name="trash" />
       </button>
     {:else}
       <button
         class="icon-btn"
-        title={isHidden ? "Mostra di nuovo in Libreria" : "Nascondi"}
-        aria-label={isHidden ? "Mostra di nuovo in Libreria" : "Nascondi"}
+        title={isHidden ? tr("Mostra di nuovo in Libreria") : tr("Nascondi")}
+        aria-label={isHidden ? tr("Mostra di nuovo in Libreria") : tr("Nascondi")}
         onclick={() => {
           const on = !isHidden;
           leave((ids) => setHidden(ids, on), F.HIDDEN);
@@ -573,13 +574,13 @@
       >
         <Icon name={isHidden ? "library" : "hide"} />
       </button>
-      <button class="icon-btn" title="Elimina (Canc)" aria-label="Elimina" onclick={remove}><Icon name="trash" /></button>
+      <button class="icon-btn" title={tr("Elimina (Canc)")} aria-label={tr("Elimina")} onclick={remove}><Icon name="trash" /></button>
     {/if}
     <button
       class="icon-btn"
       class:on={strip}
-      title={strip ? "Nascondi la striscia di miniature" : "Mostra la striscia di miniature"}
-      aria-label="Striscia di miniature"
+      title={strip ? tr("Nascondi la striscia di miniature") : tr("Mostra la striscia di miniature")}
+      aria-label={tr("Striscia di miniature")}
       aria-pressed={strip}
       onclick={toggleStrip}
     >
@@ -589,8 +590,8 @@
       <button
         class="icon-btn"
         bind:this={moreBtn}
-        title="Altro"
-        aria-label="Altro"
+        title={tr("Altro")}
+        aria-label={tr("Altro")}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onclick={() => (menuOpen = !menuOpen)}
@@ -633,7 +634,7 @@
       {#if !skim}{#key key}
         {#if asset.k === 1}
           {#if asset.f & F.CLOUD}
-            <div class="cloud"><Icon name="cloud" size={48} /><p>Questo video è solo su iCloud.</p></div>
+            <div class="cloud"><Icon name="cloud" size={48} /><p>{tr("Questo video è solo su iCloud.")}</p></div>
           {:else}
             <!-- svelte-ignore a11y_media_has_caption -->
             <video bind:this={video} class="clip" src={originalUrl(asset.id)} poster={thumbUrl(asset, 512)} controls autoplay></video>
@@ -681,35 +682,35 @@
                     style:width="{f.w * imgBox.w}px"
                     style:height="{f.h * imgBox.h}px"
                   >
-                    <span>{f.name ?? "Senza nome"}</span>
+                    <span>{f.name ?? tr("Senza nome")}</span>
                   </div>
                 {/if}
               {/each}
             {/if}
           </div>
           {#if previewFailed && asset.f & F.CLOUD}
-            <div class="cloud-note"><Icon name="cloud" size={16} /> Solo su iCloud: originale non scaricato</div>
+            <div class="cloud-note"><Icon name="cloud" size={16} /> {tr("Solo su iCloud: originale non scaricato")}</div>
           {/if}
         {/if}
       {/key}{/if}
 
       {#if index > 0}
-        <button class="nav prev" onclick={() => go(-1)} aria-label="Precedente"><Icon name="left" size={22} /></button>
+        <button class="nav prev" onclick={() => go(-1)} aria-label={tr("Precedente")}><Icon name="left" size={22} /></button>
       {/if}
       {#if index < list.length - 1}
-        <button class="nav next" onclick={() => go(1)} aria-label="Successiva"><Icon name="right" size={22} /></button>
+        <button class="nav next" onclick={() => go(1)} aria-label={tr("Successiva")}><Icon name="right" size={22} /></button>
       {/if}
     </div>
 
     {#if showInfo}
       <aside>
         {#if detail}
-          <h3>{noDate ? "Senza data" : `${dayLabel(detail.taken)} · ${timeLabel(detail.taken)}`}</h3>
+          <h3>{noDate ? tr("Senza data") : `${dayLabel(detail.taken)} · ${timeLabel(detail.taken)}`}</h3>
           {#if text}
             <section class="texts">
               <input
-                placeholder="Aggiungi un titolo"
-                aria-label="Titolo"
+                placeholder={tr("Aggiungi un titolo")}
+                aria-label={tr("Titolo")}
                 bind:value={text.title}
                 oninput={() => (textDirty = true)}
                 onchange={saveText}
@@ -717,8 +718,8 @@
               />
               <textarea
                 rows="2"
-                placeholder="Aggiungi una didascalia"
-                aria-label="Didascalia"
+                placeholder={tr("Aggiungi una didascalia")}
+                aria-label={tr("Didascalia")}
                 bind:value={text.caption}
                 oninput={() => (textDirty = true)}
                 onchange={saveText}
@@ -729,8 +730,8 @@
                   <span class="word">
                     {w}
                     <button
-                      title="Togli “{w}”"
-                      aria-label="Togli “{w}”"
+                      title={tr("Togli “{0}”", w)}
+                      aria-label={tr("Togli “{0}”", w)}
                       onclick={() => {
                         text!.words.splice(n, 1);
                         textDirty = true;
@@ -740,8 +741,8 @@
                   </span>
                 {/each}
                 <input
-                  placeholder="Aggiungi parola chiave"
-                  aria-label="Aggiungi parola chiave"
+                  placeholder={tr("Aggiungi parola chiave")}
+                  aria-label={tr("Aggiungi parola chiave")}
                   bind:value={word}
                   onkeydown={(e) => {
                     if (e.key === "Escape") {
@@ -756,7 +757,7 @@
           {/if}
           {#if faces.length}
             <section class="people">
-              <strong>Persone</strong>
+              <strong>{tr("Persone")}</strong>
               <div class="faces">
                 {#each faces as f (f.id)}
                   <div class="pf" class:open={menuFace === f.id}>
@@ -770,7 +771,7 @@
                       }}
                     >
                       <img src={faceUrl(f.id)} alt="" />
-                      <span class:unnamed={!f.name}>{f.name ?? "Senza nome"}</span>
+                      <span class:unnamed={!f.name}>{f.name ?? tr("Senza nome")}</span>
                     </button>
                   </div>
                 {/each}
@@ -780,7 +781,7 @@
                   {#if naming === f.id}
                     <input
                       list="named-persons"
-                      placeholder="Nome della persona"
+                      placeholder={tr("Nome della persona")}
                       bind:value={nameDraft}
                       onkeydown={(e) => {
                         if (e.key === "Enter") assignName(f);
@@ -792,23 +793,23 @@
                       {#each namedPersons as p (p.id)}<option value={p.name}></option>{/each}
                     </datalist>
                     <div class="row">
-                      <button class="btn primary" onclick={() => assignName(f)}>Salva</button>
-                      <button class="btn" onclick={() => (naming = null)}>Annulla</button>
+                      <button class="btn primary" onclick={() => assignName(f)}>{tr("Salva")}</button>
+                      <button class="btn" onclick={() => (naming = null)}>{tr("Annulla")}</button>
                     </div>
                   {:else}
                     {#if visible(f.person)}
-                      <button class="btn" onclick={() => showPerson(f.person!)}><Icon name="people" size={15} /> Mostra tutte le foto</button>
+                      <button class="btn" onclick={() => showPerson(f.person!)}><Icon name="people" size={15} /> {tr("Mostra tutte le foto")}</button>
                     {/if}
                     <button
                       class="btn"
                       onclick={() => {
                         naming = f.id;
                         nameDraft = "";
-                      }}>{f.name ? "È un'altra persona…" : "Dai un nome…"}</button
+                      }}>{f.name ? tr("È un'altra persona…") : tr("Dai un nome…")}</button
                     >
                     {#if f.person != null}
                       <button class="btn danger" onclick={() => notThisPerson(f)}>
-                        {f.name ? `Non è ${f.name}` : "Non è questa persona"}
+                        {f.name ? tr("Non è {0}", f.name) : tr("Non è questa persona")}
                       </button>
                     {/if}
                   {/if}
@@ -817,31 +818,31 @@
             </section>
           {/if}
           <p class="file">{detail.name}</p>
-          <p class="src" class:weak={detail.taken_src === 0 || detail.taken_src === 5} title="Da dove è stata presa la data">
+          <p class="src" class:weak={detail.taken_src === 0 || detail.taken_src === 5} title={tr("Da dove è stata presa la data")}>
             {DATE_SRC[detail.taken_src] ?? ""}
           </p>
           {#if editingDate}
             <section class="date-edit">
-              <strong>{noDate ? "Quando è stata scattata?" : "Modifica data e ora"}</strong>
+              <strong>{noDate ? tr("Quando è stata scattata?") : tr("Modifica data e ora")}</strong>
               <!-- svelte-ignore a11y_autofocus -->
               <input type="datetime-local" bind:value={dateValue} max={nowInput} autofocus />
-              {#if noDate}<span class="hint">Proposta: la data del file. Basta anche solo il giorno giusto.</span>{/if}
+              {#if noDate}<span class="hint">{tr("Proposta: la data del file. Basta anche solo il giorno giusto.")}</span>{/if}
               {#if dateError}<span class="err">{dateError}</span>{/if}
               <div class="row">
-                <button class="btn primary" onclick={saveDate}>Salva</button>
-                <button class="btn" onclick={() => (editingDate = false)}>Annulla</button>
+                <button class="btn primary" onclick={saveDate}>{tr("Salva")}</button>
+                <button class="btn" onclick={() => (editingDate = false)}>{tr("Annulla")}</button>
               </div>
             </section>
           {:else}
             <button class="btn" onclick={startEditDate}>
-              <Icon name="calendar" size={15} /> {noDate ? "Imposta data" : "Modifica data e ora"}
+              <Icon name="calendar" size={15} /> {noDate ? tr("Imposta data") : tr("Modifica data e ora")}
             </button>
           {/if}
           <section>
             {#if camera}<strong>{camera}</strong>{/if}
             {#if detail.lens}<span>{detail.lens}</span>{/if}
             <span>
-              {#if detail.width}{((detail.width * detail.height) / 1e6).toFixed(0)} MP · {detail.width} × {detail.height} ·{/if}
+              {#if detail.width}{`${num((detail.width * detail.height) / 1e6)} MP · ${detail.width} × ${detail.height} ·`}{/if}
               {bytes(detail.size)}
               {#if detail.kind === 1 && detail.duration} · {duration(detail.duration)}{/if}
             </span>
@@ -856,23 +857,23 @@
           </section>
           {#if detail.lat !== null && detail.lon !== null}
             <section>
-              <strong>{place ? place.city : "Posizione"}</strong>
+              <strong>{place ? place.city : tr("Posizione")}</strong>
               {#if place}<span>{place.country}</span>{/if}
               <span>{detail.lat.toFixed(5)}, {detail.lon.toFixed(5)}</span>
-              <button class="btn" onclick={showOnMap}><Icon name="map" size={15} /> Mostra sulla mappa</button>
+              <button class="btn" onclick={showOnMap}><Icon name="map" size={15} /> {tr("Mostra sulla mappa")}</button>
             </section>
           {/if}
           {#if detail.ocr}
             <details class="ocr">
-              <summary>Testo nella foto</summary>
+              <summary>{tr("Testo nella foto")}</summary>
               <p>{detail.ocr}</p>
-              <button class="btn" onclick={copyOcr}><Icon name="copy" size={15} /> Copia testo</button>
+              <button class="btn" onclick={copyOcr}><Icon name="copy" size={15} /> {tr("Copia testo")}</button>
             </details>
           {/if}
           {#if detail.cloud}
-            <section class="warn"><Icon name="cloud" size={16} /> File non ancora scaricato da iCloud</section>
+            <section class="warn"><Icon name="cloud" size={16} /> {tr("File non ancora scaricato da iCloud")}</section>
           {/if}
-          <button class="btn" onclick={() => run(() => api.reveal(asset.id))}><Icon name="folder" size={15} /> Mostra in Esplora file</button>
+          <button class="btn" onclick={() => run(() => api.reveal(asset.id))}><Icon name="folder" size={15} /> {tr("Mostra in Esplora file")}</button>
         {/if}
       </aside>
     {/if}

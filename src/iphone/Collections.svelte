@@ -9,6 +9,7 @@
   import { memories, memorySub, openMemory } from "./memories.svelte";
   import { nav } from "./nav.svelte";
   import PeopleGrid from "./PeopleGrid.svelte";
+  import { num, tr } from "../lib/i18n";
 
   const TYPES: [Section, string][] = [
     ["videos", "video"], ["selfies", "selfie"], ["portraits", "portrait"], ["panoramas", "panoramas"],
@@ -28,7 +29,7 @@
   <button class="row" onclick={() => openSection(id)}>
     <span class="ic"><Icon name={icon} size={22} /></span>
     <span class="label">{SECTIONS[id].label}</span>
-    <span class="n">{n.toLocaleString("it-IT")}</span>
+    <span class="n">{num(n)}</span>
     <span class="go"><Icon name="right" size={16} /></span>
   </button>
 {/snippet}
@@ -36,24 +37,24 @@
 {#snippet heading(title: string, all?: () => void)}
   <div class="heading">
     <h2>{title}</h2>
-    {#if all}<button onclick={all} aria-label="Vedi tutto: {title}">Vedi tutto</button>{/if}
+    {#if all}<button onclick={all} aria-label={tr("Vedi tutto: {0}", title)}>{tr("Vedi tutto")}</button>{/if}
   </div>
 {/snippet}
 
 <div class="scroller page">
-  <h1>Raccolte</h1>
+  <h1>{tr("Raccolte")}</h1>
   <div class="rows">{@render row("favorites", "heart", favorites)}</div>
 
   {#if albums.length}
-    {@render heading("Album")}
+    {@render heading(tr("Album"))}
     <AlbumGrid {albums} />
   {/if}
   {#if app.persons.length}
-    {@render heading("Persone", () => nav.push({ kind: "people" }))}
+    {@render heading(tr("Persone"), () => nav.push({ kind: "people" }))}
     <PeopleGrid persons={app.persons.slice(0, 16)} row />
   {/if}
   {#if list.length}
-    {@render heading("Ricordi", () => nav.push({ kind: "memories" }))}
+    {@render heading(tr("Ricordi"), () => nav.push({ kind: "memories" }))}
     <div class="memories">
       {#each list.slice(0, 8) as m (m.id)}
         <div class="memory">
@@ -64,11 +65,11 @@
     </div>
   {/if}
   {#if types.length}
-    {@render heading("Tipi di media")}
+    {@render heading(tr("Tipi di media"))}
     <div class="rows">{#each types as t (t.id)}{@render row(t.id, t.icon, t.n)}{/each}</div>
   {/if}
   {#if nodate}
-    {@render heading("Altro")}
+    {@render heading(tr("Altro"))}
     <div class="rows">{@render row("nodate", "nodate", nodate)}</div>
   {/if}
 </div>

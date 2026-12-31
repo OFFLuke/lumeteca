@@ -10,6 +10,7 @@
   import { nav } from "./nav.svelte";
   import Save from "./Save.svelte";
   import Slide from "./Slide.svelte";
+  import { tr } from "../lib/i18n";
 
   let { list, start }: { list: Asset[]; start: number } = $props();
 
@@ -290,17 +291,17 @@
 
   {#if chrome}
     <header style:opacity={fading}>
-      <button class="round" aria-label="Chiudi" onclick={nav.back}><Icon name="back" size={24} /></button>
+      <button class="round" aria-label={tr("Chiudi")} onclick={nav.back}><Icon name="back" size={24} /></button>
       <div class="when">
-        {#if a.f & F.NODATE}<strong>Senza data</strong>{:else}<strong>{dayLabel(a.t)}</strong><span>{timeLabel(a.t)}</span>{/if}
+        {#if a.f & F.NODATE}<strong>{tr("Senza data")}</strong>{:else}<strong>{dayLabel(a.t)}</strong><span>{timeLabel(a.t)}</span>{/if}
       </div>
       <span class="fav">{#if a.f & F.FAV}<Icon name="heart" size={20} fill />{/if}</span>
     </header>
     <footer style:opacity={fading}>
       {#if list.length > 1}<Filmstrip {list} bind:index />{/if}
       <div class="tools">
-        <button onclick={() => (sheet = "save")}><Icon name="import" size={22} />Salva su iPhone</button>
-        <button onclick={() => (sheet = "info")}><Icon name="info" size={22} />Info</button>
+        <button onclick={() => (sheet = "save")}><Icon name="import" size={22} />{tr("Salva su iPhone")}</button>
+        <button onclick={() => (sheet = "info")}><Icon name="info" size={22} />{tr("Info")}</button>
       </div>
     </footer>
   {/if}

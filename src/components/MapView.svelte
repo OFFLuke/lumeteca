@@ -88,6 +88,7 @@
   import { app, shown } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
   import Thumb from "./Thumb.svelte";
+  import { num, tr } from "../lib/i18n";
 
   let { onopen }: { onopen: (list: Asset[], index: number) => void } = $props();
 
@@ -137,7 +138,7 @@
       const key = place ? `${place.city}|${place.country}` : "";
       const row = rows.get(key);
       if (row) row.points.push(p);
-      else rows.set(key, { name: place?.city ?? "Altri luoghi", country: place?.country ?? "", points: [p] });
+      else rows.set(key, { name: place?.city ?? tr("Altri luoghi"), country: place?.country ?? "", points: [p] });
     }
     return [...rows.values()].sort((a, b) => b.points.length - a.points.length);
   });
@@ -458,7 +459,7 @@
     ctx.restore();
 
     if (g.ids.length < 2) return;
-    const text = g.ids.length.toLocaleString("it-IT");
+    const text = num(g.ids.length);
     ctx.font = '600 11.5px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
     const bw = Math.max(20, ctx.measureText(text).width + 12);
     ctx.fillStyle = "#0071e3";
@@ -490,7 +491,7 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.font = LABEL_FONT;
-    const text = len >= 1000 ? `${len / 1000} km` : `${len} m`;
+    const text = len >= 1000 ? `${num(len / 1000)} km` : `${len} m`;
     ctx.lineWidth = 3;
     ctx.strokeStyle = c.halo;
     ctx.strokeText(text, x + px / 2, y - 12);
@@ -586,7 +587,7 @@
     const ys = pts.map((p) => p.y);
     const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     // nello stesso punto anche allo zoom massimo: si mostrano tutte di fianco
-    if (span * 256 * 2 ** MAX_Z < CELL || z >= MAX_Z) showPhotos(placeOf(pts[0].lat, pts[0].lon)?.city ?? "Foto in questo punto", pts);
+    if (span * 256 * 2 ** MAX_Z < CELL || z >= MAX_Z) showPhotos(placeOf(pts[0].lat, pts[0].lon)?.city ?? tr("Foto in questo punto"), pts);
     else fly(...frame(pts, MAX_Z));
   }
 
@@ -676,7 +677,7 @@
     bind:this={canvas}
     tabindex="0"
     role="application"
-    aria-label="Mappa delle foto. Frecce per spostarsi, più e meno per lo zoom; le stesse foto sono nell'elenco dei luoghi."
+    aria-label={tr("Mappa delle foto. Frecce per spostarsi, più e meno per lo zoom; le stesse foto sono nell'elenco dei luoghi.")}
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
@@ -686,31 +687,31 @@
   ></canvas>
 
   <div class="controls">
-    <button class="icon-btn" title="Mostra tutte le foto" aria-label="Mostra tutte le foto" disabled={!points.length} onclick={() => fly(...frame(points, 13))}><Icon name="map" size={16} /></button>
-    <button class="icon-btn" title="Ingrandisci" aria-label="Ingrandisci" onclick={() => zoomBy(1)}><Icon name="plus" size={15} /></button>
-    <button class="icon-btn" title="Riduci" aria-label="Riduci" onclick={() => zoomBy(-1)}><Icon name="minus" size={15} /></button>
+    <button class="icon-btn" title={tr("Mostra tutte le foto")} aria-label={tr("Mostra tutte le foto")} disabled={!points.length} onclick={() => fly(...frame(points, 13))}><Icon name="map" size={16} /></button>
+    <button class="icon-btn" title={tr("Ingrandisci")} aria-label={tr("Ingrandisci")} onclick={() => zoomBy(1)}><Icon name="plus" size={15} /></button>
+    <button class="icon-btn" title={tr("Riduci")} aria-label={tr("Riduci")} onclick={() => zoomBy(-1)}><Icon name="minus" size={15} /></button>
   </div>
 
   {#if !points.length}
     <div class="none">
-      <p>{docsVersion() ? "Nessuna foto con la posizione" : "Lettura delle posizioni…"}</p>
-      {#if docsVersion()}<span>Qui compaiono le foto scattate con la localizzazione attiva.</span>{/if}
+      <p>{docsVersion() ? tr("Nessuna foto con la posizione") : tr("Lettura delle posizioni…")}</p>
+      {#if docsVersion()}<span>{tr("Qui compaiono le foto scattate con la localizzazione attiva.")}</span>{/if}
     </div>
   {:else if !panel}
-    <button class="btn open" bind:this={openBtn} onclick={() => (panel = "places")}><Icon name="map" size={14} />Luoghi</button>
+    <button class="btn open" bind:this={openBtn} onclick={() => (panel = "places")}><Icon name="map" size={14} />{tr("Luoghi")}</button>
   {:else}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <section class="panel" class:narrow bind:this={section} tabindex="-1" aria-label="Luoghi" onkeydown={panelKey}>
+    <section class="panel" class:narrow bind:this={section} tabindex="-1" aria-label={tr("Luoghi")} onkeydown={panelKey}>
       <header>
         {#if panel === "places"}
-          <h2>Luoghi</h2>
-          <span>{plural(points.length, "foto", "foto")}</span>
+          <h2>{tr("Luoghi")}</h2>
+          <span>{plural(points.length, "foto|una", "foto|più")}</span>
         {:else}
-          <button class="icon-btn" title="Tutti i luoghi" aria-label="Tutti i luoghi" onclick={() => (panel = "places")}><Icon name="back" size={15} /></button>
+          <button class="icon-btn" title={tr("Tutti i luoghi")} aria-label={tr("Tutti i luoghi")} onclick={() => (panel = "places")}><Icon name="back" size={15} /></button>
           <h2 title={panel.title}>{panel.title}</h2>
-          <span>{plural(photos.length, "foto", "foto")}</span>
+          <span>{plural(photos.length, "foto|una", "foto|più")}</span>
         {/if}
-        <button class="icon-btn" title="Chiudi" aria-label="Chiudi" onclick={() => (panel = null)}><Icon name="close" size={14} /></button>
+        <button class="icon-btn" title={tr("Chiudi")} aria-label={tr("Chiudi")} onclick={() => (panel = null)}><Icon name="close" size={14} /></button>
       </header>
       {#if panel === "places"}
         <ul>
@@ -718,7 +719,7 @@
             <li>
               <button onclick={() => goPlace(row)}>
                 <span class="name">{row.name}<small>{row.country}</small></span>
-                <span class="count">{row.points.length.toLocaleString("it-IT")}</span>
+                <span class="count">{num(row.points.length)}</span>
               </button>
             </li>
           {/each}
