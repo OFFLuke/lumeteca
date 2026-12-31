@@ -557,7 +557,31 @@ fn reveal(state: State<'_, AppState>, id: i64) -> Result<(), String> {
 }
 
 const PROJECT: &str = "https://github.com/OFFLuke/lumeteca";
-const DONATE: &str = "https://github.com/sponsors/OFFLuke";
+const SPONSORS: &str = "https://github.com/sponsors/OFFLuke";
+
+/// Indirizzo della pagina Ko-fi scritta in donations.json, se c'è.
+fn kofi_url(donations: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(donations).ok()?;
+    let page = v["koFi"].as_str()?;
+    let valid = !page.is_empty() && page.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    valid.then(|| format!("https://ko-fi.com/{page}"))
+}
+
+#[cfg(test)]
+mod donation_tests {
+    #[test]
+    fn kofi_accepts_only_a_page_name() {
+        let url = |page: &str| super::kofi_url(&serde_json::json!({ "koFi": page }).to_string());
+        assert_eq!(url("prova_1").as_deref(), Some("https://ko-fi.com/prova_1"));
+        assert_eq!(url(""), None);
+        assert_eq!(url("https://ko-fi.com/prova"), None);
+        assert_eq!(url("../altro"), None);
+        // il file vero: vuoto finché la pagina non c'è, altrimenti un nome valido
+        let real = include_str!("../../src/lib/donations.json");
+        let v: serde_json::Value = serde_json::from_str(real).unwrap();
+        assert_eq!(super::kofi_url(real).is_some(), v["koFi"] != "");
+    }
+}
 
 /// Apre nel browser una pagina del progetto. L'interfaccia sceglie solo tra queste voci.
 #[tauri::command]
@@ -567,7 +591,8 @@ fn open_link(app: AppHandle, what: String) -> Result<(), String> {
     let target = match what.as_str() {
         "project" => HSTRING::from(PROJECT),
         "issues" => HSTRING::from(format!("{PROJECT}/issues")),
-        "donate" => HSTRING::from(DONATE),
+        "sponsors" => HSTRING::from(SPONSORS),
+        "kofi" => HSTRING::from(kofi_url(include_str!("../../src/lib/donations.json")).ok_or("Collegamento sconosciuto")?),
         "licenses" => {
             let p = app.path().resource_dir().map_err(|e| e.to_string())?.join("THIRD-PARTY-LICENSES.txt");
             HSTRING::from(p.as_os_str())

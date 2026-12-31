@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
   import { api } from "../lib/api";
-  import { DONATIONS_OPEN } from "../lib/project";
+  import { DONATIONS_OPEN, KOFI_OPEN, SPONSORS_OPEN } from "../lib/donations";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -27,19 +27,24 @@
   </div>
 </div>
 <p>Gratuita e con codice aperto. Le foto restano sul tuo PC: niente account, pubblicità o raccolta di dati.</p>
-{#if DONATIONS_OPEN}<p>
-  Se ti è utile, puoi sostenerla con una donazione. È facoltativa e non sblocca funzioni. Il pagamento avviene nel browser, su
-  GitHub Sponsors.
-</p>{/if}
 <div class="links">
   <button type="button" class="btn" onclick={() => open("project")}>Sito del progetto</button>
   <button type="button" class="btn" onclick={() => open("issues")}>Segnala un problema</button>
   <button type="button" class="btn" onclick={() => open("licenses")}>Licenze</button>
 </div>
+{#if DONATIONS_OPEN}
+  <section>
+    <h3>Sostieni Lumeteca</h3>
+    <p>La donazione è facoltativa e non sblocca funzioni. Il pagamento avviene nel browser.</p>
+    <div class="links">
+      {#if KOFI_OPEN}<button type="button" class="btn" onclick={() => open("kofi")}>Dona con Ko-fi</button>{/if}
+      {#if SPONSORS_OPEN}<button type="button" class="btn" onclick={() => open("sponsors")}>Dona con GitHub Sponsors</button>{/if}
+    </div>
+  </section>
+{/if}
 <p class="small">Progetto indipendente, non affiliato ad Apple Inc. iPhone e iCloud sono marchi di Apple Inc.</p>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 <div class="actions">
-  {#if DONATIONS_OPEN}<button type="button" class="btn" onclick={() => open("donate")}>Fai una donazione</button>{/if}
   <!-- svelte-ignore a11y_autofocus -->
   <button type="button" class="btn primary" autofocus onclick={onclose}>Fine</button>
 </div>
@@ -63,6 +68,21 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 16px 0;
+  }
+  section {
+    margin: 16px 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  section h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+  section p {
+    margin: 0;
+  }
+  section .links {
+    margin: 10px 0 0;
   }
   .small {
     margin: 0;

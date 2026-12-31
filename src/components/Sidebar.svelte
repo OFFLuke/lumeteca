@@ -4,7 +4,7 @@
   import { plural } from "../lib/format";
   import { closePerson } from "../lib/people";
   import { app, SECTIONS, type Section } from "../lib/state.svelte";
-  import { DONATIONS_OPEN } from "../lib/project";
+  import { DONATIONS_OPEN } from "../lib/donations";
   import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
 

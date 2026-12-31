@@ -4,7 +4,8 @@
 
 - [ ] Search for “Lumeteca” among registered trademarks ([TMview](https://www.tmdn.org/tmview/)) and on the web.
 - [ ] Enable [GitHub Sponsors](https://github.com/sponsors) for OFFLuke. It needs personal details, a bank account and two-factor authentication, entered only by the account owner.
-- [ ] Once the Sponsors page is live, set `DONATIONS_OPEN` to `true` in `src/lib/project.ts`. Until then the button in the app stays hidden.
+- [ ] Once the Sponsors page is live, set `githubSponsors` to `true` in `src/lib/donations.json`.
+- [ ] Create a [Ko-fi](https://ko-fi.com) page and connect PayPal or Stripe. Then put the page name in `koFi` in `src/lib/donations.json`, add `ko_fi: <page name>` to `.github/FUNDING.yml` and the link to `README.md`. Each button stays hidden in the app until its page is set.
 - [ ] Ask an accountant how to declare donations.
 - [ ] Try the installer downloaded from a browser, and iPhone access from a real phone.
 - [ ] Check the sidebar on Windows 10, which has no transparency effect.
