@@ -1,0 +1,28 @@
+name: Problema
+description: Qualcosa non funziona
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Non allegare foto private, codici QR o link di accesso da iPhone.
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Cosa succede
+      description: Cosa hai fatto, cosa ti aspettavi e cosa è successo invece.
+    validations: { required: true }
+  - type: textarea
+    id: passi
+    attributes: { label: Passi per riprodurlo }
+    validations: { required: true }
+  - type: input
+    id: versione
+    attributes: { label: Versione di Lumeteca, description: "La trovi in Informazioni, nella barra laterale.", placeholder: "0.1.0" }
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes: { label: Versione di Windows, placeholder: "Windows 11 25H2" }
+    validations: { required: true }
+  - type: input
+    id: libreria
+    attributes: { label: Dimensione della libreria e tipo di disco, placeholder: "20.000 foto, SSD esterno" }
