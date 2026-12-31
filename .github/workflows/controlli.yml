@@ -16,8 +16,10 @@ concurrency:
 
 jobs:
   controlli:
+    # i minuti di una repository privata sono limitati: lì le prove partono solo a mano o su una pull request
+    if: github.event_name != 'push' || !github.event.repository.private
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
