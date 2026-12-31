@@ -74,6 +74,6 @@ The app is built with Tauri 2, Rust, Svelte 5 and SQLite. To take part, read [CO
 
 ## Licence
 
-[MIT](LICENSE). Bundled components keep their own licences, collected in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+[MIT](LICENSE). Bundled components keep their own licences, collected in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). The photos in the screenshots are by [Unsplash photographers](docs/PHOTO-CREDITS.md).
 
 Lumeteca is an independent project, not affiliated with or endorsed by Apple Inc. iPhone, iCloud, Live Photo and Safari are trademarks of Apple Inc., mentioned only to describe compatibility.
