@@ -5,6 +5,8 @@
 
 Lumeteca apre una cartella di foto e video, per esempio quella esportata dall'iPhone o da iCloud, e la trasforma in una libreria da sfogliare. Non serve un account e i file originali non vengono spostati.
 
+![La libreria di Lumeteca](docs/lumeteca-libreria.png)
+
 ## Cosa fa
 
 - **Sfoglia** per anni, mesi, giorni o tutto insieme, con le foto vicine sempre a portata nel visore.

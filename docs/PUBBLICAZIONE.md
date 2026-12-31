@@ -7,7 +7,8 @@
 - [ ] Quando la pagina Sponsors è attiva, mettere `DONATIONS_OPEN` a `true` in `src/lib/project.ts`. Fino ad allora il pulsante nell'app resta nascosto.
 - [ ] Verificare con un commercialista come dichiarare le donazioni ricevute.
 - [ ] Provare l'installer su un PC senza strumenti di sviluppo: installazione, accesso da iPhone, aggiornamento, disinstallazione.
-- [ ] Aggiungere al README qualche schermata, usando solo foto libere da diritti e senza persone riconoscibili.
+- [ ] In `.github/dependabot.yml` togliere le righe `open-pull-requests-limit: 0`, così GitHub propone gli aggiornamenti delle dipendenze.
+- [ ] Provare la barra laterale su Windows 10, dove manca l'effetto trasparente.
 - [ ] Rendere pubblica la repository: *Settings → General → Danger Zone*.
 - [ ] Subito dopo, attivare *Settings → Advanced Security → Private vulnerability reporting* e proteggere il branch `main`.
 

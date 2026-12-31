@@ -7,6 +7,8 @@
 
 Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export, and turns it into a library you can browse. No account is needed and your original files stay where they are.
 
+![The Lumeteca library](docs/lumeteca-libreria.png)
+
 - Browse by year, month, day or everything at once
 - Live Photos, portraits, panoramas, RAW, slow motion, time-lapse and cinematic video
 - Search by person, place, date, type, keyword and text inside photos

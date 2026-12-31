@@ -1,13 +1,17 @@
+# Fermo finché la repository è privata, per non consumare minuti di compilazione: vedi docs/PUBBLICAZIONE.md
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
     groups: { npm: { patterns: ["*"] } }
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
     groups: { cargo: { patterns: ["*"] } }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0

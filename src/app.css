@@ -148,3 +148,7 @@ button {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+html.no-mica {
+  background: var(--bg-elev);
+}

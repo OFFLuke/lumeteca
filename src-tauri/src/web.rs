@@ -137,7 +137,7 @@ fn probe(p: &Phone) -> Probe {
     if s.write_all(ask.as_bytes()).is_err() || s.take(4096).read_to_string(&mut answer).is_err() {
         return Probe::Foreign;
     }
-    match answer.split_once("\r\n\r\nfoto ").and_then(|(_, n)| n.trim().parse().ok()) {
+    match answer.split_once("\r\n\r\nlumeteca ").and_then(|(_, n)| n.trim().parse().ok()) {
         Some(n) => Probe::Ours(n),
         None => Probe::Foreign,
     }
@@ -714,7 +714,7 @@ fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply 
         if !link.peer.is_loopback() {
             return Reply::not_found();
         }
-        return Reply::text(200, &format!("foto {}", state.web.seen_by(&key)));
+        return Reply::text(200, &format!("lumeteca {}", state.web.seen_by(&key)));
     }
     *state.web.key_seen.lock().unwrap() = key.clone();
     state.web.last_seen.store(chrono::Utc::now().timestamp(), Ordering::Relaxed);
