@@ -1,6 +1,9 @@
 import { mount } from "svelte";
 import "./app.css";
 import { loadLanguage } from "./lib/i18n";
+import { blockBrowserKeys } from "./lib/browserKeys";
+
+blockBrowserKeys();
 
 // l'app si carica dopo i testi: diversi moduli li usano già all'avvio
 loadLanguage()

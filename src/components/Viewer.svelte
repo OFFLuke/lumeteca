@@ -634,7 +634,7 @@
       {#if !skim}{#key key}
         {#if asset.k === 1}
           {#if asset.f & F.CLOUD}
-            <div class="cloud"><Icon name="cloud" size={48} /><p>{tr("Questo video è solo su iCloud.")}</p></div>
+            <div class="cloud"><Icon name="cloud" size={48} /><p>{tr("Questo video è solo sul cloud.")}</p></div>
           {:else}
             <!-- svelte-ignore a11y_media_has_caption -->
             <video bind:this={video} class="clip" src={originalUrl(asset.id)} poster={thumbUrl(asset, 512)} controls autoplay></video>
@@ -689,7 +689,7 @@
             {/if}
           </div>
           {#if previewFailed && asset.f & F.CLOUD}
-            <div class="cloud-note"><Icon name="cloud" size={16} /> {tr("Solo su iCloud: originale non scaricato")}</div>
+            <div class="cloud-note"><Icon name="cloud" size={16} /> {tr("Solo sul cloud: originale non scaricato")}</div>
           {/if}
         {/if}
       {/key}{/if}
@@ -871,7 +871,7 @@
             </details>
           {/if}
           {#if detail.cloud}
-            <section class="warn"><Icon name="cloud" size={16} /> {tr("File non ancora scaricato da iCloud")}</section>
+            <section class="warn"><Icon name="cloud" size={16} /> {tr("File non ancora scaricato dal cloud")}</section>
           {/if}
           <button class="btn" onclick={() => run(() => api.reveal(asset.id))}><Icon name="folder" size={15} /> {tr("Mostra in Esplora file")}</button>
         {/if}

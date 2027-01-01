@@ -67,7 +67,7 @@
     kind === 1
       ? tr("I video non si possono modificare.")
       : flags & F.CLOUD
-        ? tr("La foto è solo su iCloud: scaricala sul PC per poterla modificare.")
+        ? tr("La foto è solo sul cloud: scaricala sul PC per poterla modificare.")
         : null,
   );
   let notice = $state("");

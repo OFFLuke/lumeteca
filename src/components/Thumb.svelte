@@ -83,7 +83,7 @@
       onerror={() => (failed = true)}
     />
   {:else}
-    <span class="missing" title={asset.f & F.CLOUD ? tr("Solo su iCloud: non ancora scaricato") : tr("Anteprima non disponibile")}>
+    <span class="missing" title={asset.f & F.CLOUD ? tr("Solo sul cloud: non ancora scaricato") : tr("Anteprima non disponibile")}>
       <Icon name={asset.f & F.CLOUD ? "cloud" : "library"} size={Math.min(28, px / 3)} />
     </span>
   {/if}

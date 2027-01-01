@@ -15,7 +15,7 @@
   <button class="btn primary" onclick={onpick}>{tr("Scegli la cartella della libreria…")}</button>
   {#if error}<p class="err">{error}</p>{/if}
   <p class="hint">
-    {tr("I file di iCloud non ancora scaricati vengono riconosciuti e lasciati dove sono: Lumeteca non li scarica.")}
+    {tr("I file su iCloud, OneDrive o altri cloud non ancora scaricati vengono riconosciuti e lasciati dove sono: Lumeteca non li scarica.")}
   </p>
 </div>
 

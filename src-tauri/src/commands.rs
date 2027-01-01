@@ -421,7 +421,7 @@ fn editable(f: &FileRef) -> Result<(), String> {
         return Err("I video non si possono modificare".into());
     }
     if f.cloud {
-        return Err("La foto è solo su iCloud: va prima scaricata".into());
+        return Err("La foto è solo sul cloud: va prima scaricata".into());
     }
     Ok(())
 }
@@ -472,7 +472,7 @@ pub async fn auto_edits(app: AppHandle, id: i64) -> Result<Edits, String> {
 pub fn deliverable(state: &AppState, lib: &Library, id: i64) -> Result<PathBuf, String> {
     let f = state.file(id)?;
     if f.cloud {
-        return Err("Il file è solo su iCloud: va prima scaricato".into());
+        return Err("Il file è solo sul cloud: va prima scaricato".into());
     }
     let Some(e) = &f.edits else { return Ok(f.path) };
     let stem = f.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
