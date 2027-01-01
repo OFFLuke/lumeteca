@@ -72,7 +72,7 @@
       const n = (e as Error).name;
       if (n === "AbortError") onclose();
       // NotAllowedError: è passato troppo tempo dal tocco, resta il pulsante
-      else if (n !== "NotAllowedError") error = tr("iPhone non accetta questo file. Prova a scaricarlo.");
+      else if (n !== "NotAllowedError") error = tr("Il telefono non accetta questo file. Prova a scaricarlo.");
     }
   }
 
@@ -81,12 +81,12 @@
   });
 </script>
 
-<Sheet title={tr("Salva su iPhone")} {onclose}>
+<Sheet title={tr("Salva sul telefono")} {onclose}>
   {#if canShare}
     {#if error}
       <p role="alert">{error}</p>
       <button class="wide" onclick={download}>{tr("Riprova")}</button>
-      <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica in File")}</a>
+      <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica il file")}</a>
     {:else if file}
       <p>{video
         ? tr("Il video è pronto: nel prossimo pannello scegli “Salva video”.")
@@ -99,12 +99,12 @@
   {:else if video}
     <ol>
       <li>{tr("Tocca il pulsante e conferma “Scarica”.")}</li>
-      <li>{tr("Apri il file dalla freccia dei download di Safari.")}</li>
-      <li>{tr("Tocca Condividi e scegli “Salva video”.")}</li>
+      <li>{tr("Apri il file dai download del browser.")}</li>
+      <li>{tr("Su iPhone, tocca Condividi e scegli “Salva video”.")}</li>
     </ol>
     <a class="wide" href="/foto/scarica/{a.id}" download><Icon name="import" size={20} />{tr("Scarica il video")}</a>
   {:else}
-    <p>{tr("Tieni premuto sulla foto e scegli “Salva in Foto”.")}</p>
+    <p>{tr("Tieni premuto sulla foto e scegli “Salva in Foto” (iPhone) o “Scarica immagine” (Android).")}</p>
     <div class="photo" class:loaded>
       <img
         {src}
@@ -119,8 +119,8 @@
       />
     </div>
     {#if error}<p role="alert">{error}</p>
-    {:else if reduced}<p>{tr("Questa è una versione JPEG ridotta: Safari non mostra il formato originale.")}</p>{/if}
-    <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica l'originale in File")}</a>
+    {:else if reduced}<p>{tr("Questa è una versione JPEG ridotta: il browser non mostra il formato originale.")}</p>{/if}
+    <a class="wide soft" href="/foto/scarica/{a.id}" download>{tr("Scarica l'originale sul telefono")}</a>
   {/if}
 </Sheet>
 

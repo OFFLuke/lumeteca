@@ -6,6 +6,7 @@
   import { dayLabel, monthYearLabel } from "../lib/format";
   import { clickThumb, inSelection, selectable } from "../lib/actions";
   import { app, selected, ZOOM_TILES } from "../lib/state.svelte";
+  import { tr } from "../lib/i18n";
   import Thumb from "./Thumb.svelte";
 
   let { items, onopen }: { items: Asset[]; onopen: (index: number) => void } = $props();
@@ -34,7 +35,10 @@
   });
   // etichetta data in alto
   const topItem = $derived(items[Math.min(items.length - 1, Math.floor(scrollTop / rowH) * cols)]);
-  const topLabel = $derived(topItem ? (app.zoom <= 1 ? monthYearLabel(topItem.t) : dayLabel(topItem.t)) : "");
+  // in "Senza data" il giorno è solo un suggerimento: la data del file
+  const suggest = $derived(app.section === "nodate");
+  const topDay = $derived(topItem ? (app.zoom <= 1 ? monthYearLabel(topItem.t) : dayLabel(topItem.t)) : "");
+  const topLabel = $derived(suggest && topDay ? tr("Data suggerita: {0}", topDay) : topDay);
 
   // Mantiene la stessa foto in alto quando cambia lo zoom.
   let anchor = 0;
@@ -114,6 +118,7 @@
           px={tile}
           badges={tile > 60}
           fit={app.aspect}
+          {suggest}
           selecting={active}
           selected={selected.has(a.id)}
           onclick={(e) => clickThumb(e, items, i, onopen)}

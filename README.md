@@ -19,7 +19,7 @@ Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export
 - **Edit** light, colour, crop and rotation without touching the original file.
 - **Find duplicates** and merge them.
 - **Import and export** from a phone, card or folder.
-- **View your photos on an iPhone** in the browser, on your home network.
+- **View your photos on your phone** (iPhone or Android) in the browser, on your home network.
 
 ## Screenshots
 
@@ -43,7 +43,7 @@ Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export
 | --- | --- |
 | ![Search](docs/search.jpg) | ![Duplicates](docs/duplicates.jpg) |
 
-On the iPhone, in the browser:
+On the phone, in the browser:
 
 <p>
   <img src="docs/iphone-library.jpg" width="24%" alt="Library on the iPhone">
@@ -68,11 +68,11 @@ You need 64-bit Windows 10 or 11. Administrator rights are not required.
 
 [FFmpeg](https://ffmpeg.org) is useful for the thumbnails of some videos. iPhone HEIC photos need the HEIF and HEVC extensions from the Microsoft Store.
 
-## Viewing photos on an iPhone
+## Viewing photos on your phone
 
-1. Open **iPhone…** in the sidebar and turn on **View your photos on iPhone**. If Windows asks for network access, allow private networks.
-2. With the iPhone on the same home network, scan the code with the camera.
-3. In Safari choose **Share → Add to Home Screen**.
+1. Open **Phone…** in the sidebar and turn on **View your photos on your phone**. If Windows asks for network access, allow private networks.
+2. With the phone on the same home network, scan the code with the camera.
+3. In the browser menu (on iPhone: **Share**) choose **Add to Home Screen**.
 
 The PC must be on, but Lumeteca can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Disconnect all phones…** revokes the codes already used.
 

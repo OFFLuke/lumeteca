@@ -510,7 +510,7 @@
     <div class="title">
       {#if noDate}
         <strong>{tr("Senza data")}</strong>
-        <span>{asset.k === 1 ? tr("Video senza data di scatto") : tr("Foto senza data di scatto")}</span>
+        <span>{tr("Data suggerita: {0}", `${dayLabel(asset.t)}, ${timeLabel(asset.t)}`)}</span>
       {:else}
         <strong>{dayLabel(asset.t)}</strong>
         <span>{timeLabel(asset.t)}</span>

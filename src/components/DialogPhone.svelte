@@ -38,7 +38,7 @@
   );
 
   const readable = (e: unknown) =>
-    /command .*not found/i.test(String(e)) ? tr("Questa versione di Lumeteca non ha ancora l'accesso da iPhone: chiudi e riapri l'app.") : trError(e);
+    /command .*not found/i.test(String(e)) ? tr("Questa versione di Lumeteca non ha ancora l'accesso dal telefono: chiudi e riapri l'app.") : trError(e);
 
   function show(s: PhoneStatus) {
     status = s;
@@ -122,7 +122,7 @@
   }
 </script>
 
-<h2 id="dialog-title">{tr("Foto su iPhone")}</h2>
+<h2 id="dialog-title">{tr("Foto sul telefono")}</h2>
 <button
   type="button"
   class="switch"
@@ -135,11 +135,11 @@
     apply();
   }}
 >
-  <span>{tr("Vedi le foto su iPhone")}</span>
+  <span>{tr("Vedi le foto sul telefono")}</span>
   <span class="track"></span>
 </button>
 
-<p class="note">{tr("Funziona quando iPhone e PC sono sulla stessa rete di casa. Il collegamento non è cifrato: attivalo solo su una rete di cui ti fidi.")}</p>
+<p class="note">{tr("Funziona quando telefono e PC sono sulla stessa rete di casa. Il collegamento non è cifrato: attivalo solo su una rete di cui ti fidi.")}</p>
 
 {#if enabled && !busy && status?.enabled && !status.address && !status.error}
   <p class="warn" role="status">{tr("Questo PC non è collegato alla rete di casa: collegalo e il codice comparirà qui.")}</p>
@@ -152,7 +152,7 @@
   <div class="connect" class:busy>
     <svg
       role="img"
-      aria-label={tr("Codice QR da inquadrare con l'iPhone")}
+      aria-label={tr("Codice QR da inquadrare con il telefono")}
       viewBox="-4 -4 {code.side} {code.side}"
       width={code.side * (code.side > 50 ? 3 : 4)}
       shape-rendering="crispEdges"
@@ -162,9 +162,9 @@
     </svg>
     <div>
       <ol>
-        <li>{tr("Inquadra il codice con la fotocamera dell'iPhone.")}</li>
-        <li>{tr("Tocca il link per aprire le foto in Safari.")}</li>
-        <li>{tr("Scegli Condividi → Aggiungi alla schermata Home.")}</li>
+        <li>{tr("Inquadra il codice con la fotocamera del telefono.")}</li>
+        <li>{tr("Tocca il link per aprire le foto nel browser.")}</li>
+        <li>{tr("Dal menu del browser (su iPhone: Condividi) scegli “Aggiungi alla schermata Home”.")}</li>
       </ol>
       <button type="button" class="btn" title={tr("Il link contiene la chiave di accesso: non condividerlo")} onclick={copy}>
         <span aria-live="polite">{copied ? tr("Copiato") : tr("Copia link")}</span>

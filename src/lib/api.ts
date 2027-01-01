@@ -186,10 +186,13 @@ export interface ImportSource {
 }
 
 export interface JobProgress {
-  job: "export" | "import";
+  /** "import-read" = lettura delle cartelle del telefono, prima della copia */
+  job: "export" | "import" | "import-read";
   done: number;
   /** 0 = finito */
   total: number;
+  /** file trovati finora, solo in "import-read" */
+  found: number;
 }
 
 // Su Windows WebView2 espone i protocolli personalizzati come http://<schema>.localhost

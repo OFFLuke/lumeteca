@@ -8,7 +8,7 @@
 - [x] Ko-fi page set in `src/lib/donations.json`, `.github/FUNDING.yml` and `README.md`.
 - [ ] Check that the Ko-fi page accepts payments (PayPal or Stripe connected).
 - [ ] Ask an accountant how to declare donations.
-- [ ] Try the installer downloaded from a browser, and iPhone access from a real phone.
+- [ ] Try the installer downloaded from a browser, and phone access from a real phone.
 - [ ] Check the sidebar on Windows 10, which has no transparency effect.
 - [ ] Remove the `open-pull-requests-limit: 0` lines from `.github/dependabot.yml`, so GitHub proposes dependency updates.
 - [ ] Make the repository public: *Settings → General → Danger Zone*.

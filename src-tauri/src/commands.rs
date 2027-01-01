@@ -531,6 +531,8 @@ struct JobProgress {
     job: &'static str,
     done: usize,
     total: usize,
+    /// file trovati finora, durante la lettura del telefono
+    found: usize,
 }
 
 #[derive(Serialize)]
@@ -553,13 +555,13 @@ pub async fn export_files(app: AppHandle, ids: Vec<i64>, dir: String, options: E
     let total = ids.len();
     let mut res = ExportResult { done: 0, errors: Vec::new() };
     for (i, id) in ids.iter().enumerate() {
-        let _ = app.emit("job-progress", JobProgress { job: "export", done: i, total });
+        let _ = app.emit("job-progress", JobProgress { job: "export", done: i, total, found: 0 });
         match export_one(&state, &lib, *id, &dir, &options) {
             Ok(()) => res.done += 1,
             Err(e) => res.errors.push(e),
         }
     }
-    let _ = app.emit("job-progress", JobProgress { job: "export", done: total, total: 0 });
+    let _ = app.emit("job-progress", JobProgress { job: "export", done: total, total: 0, found: 0 });
     Ok(res)
 }
 
@@ -607,16 +609,19 @@ pub async fn import_files(
     };
     let known = |n: &str, s: u64| known.contains(&(n.to_string(), s));
     let progress = |done: usize, total: usize| {
-        let _ = app.emit("job-progress", JobProgress { job: "import", done, total });
+        let _ = app.emit("job-progress", JobProgress { job: "import", done, total, found: 0 });
+    };
+    let reading = |done: usize, total: usize, found: usize| {
+        let _ = app.emit("job-progress", JobProgress { job: "import-read", done, total, found });
     };
     let dest = lib.root.join("Importate").join(chrono::Local::now().format("%Y-%m-%d").to_string());
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).filter(|p| !p.starts_with(&lib.root)).collect();
     let res = match source {
-        Some(s) if s.kind == "device" => files::import_device(&s.id, &dest, &known, &progress),
+        Some(s) if s.kind == "device" => files::import_device(&s.id, &dest, &known, &reading, &progress),
         Some(s) => files::import_paths(&[Path::new(&s.id).join("DCIM")], &dest, &known, &progress),
         None => files::import_paths(&paths, &dest, &known, &progress),
     };
-    let _ = app.emit("job-progress", JobProgress { job: "import", done: 0, total: 0 });
+    let _ = app.emit("job-progress", JobProgress { job: "import", done: 0, total: 0, found: 0 });
     let res = res?;
     if res.imported > 0 {
         start_scan(&app);

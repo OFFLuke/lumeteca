@@ -70,7 +70,7 @@
   {/if}
   {#if failed}
     <div class="note">
-      <p>{tr("iPhone non riproduce questo formato.")}</p>
+      <p>{tr("Il telefono non riproduce questo formato.")}</p>
       <a class="wide" href="/foto/scarica/{a.id}" download>{tr("Scarica il video")}</a>
     </div>
   {:else if a.k}

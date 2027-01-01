@@ -3,7 +3,7 @@
 use crate::scan::{PHOTO_EXT, RAW_EXT, VIDEO_EXT};
 use crate::thumbs::Rgb;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::c_void;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
@@ -655,6 +655,11 @@ fn is_folder(item: &IShellItem) -> bool {
 
 /// Contenuto di una cartella della shell; `false` se l'elenco si è interrotto.
 fn children(folder: &IShellItem) -> (Vec<IShellItem>, bool) {
+    children_with(folder, &|_| ())
+}
+
+/// Come `children`, ma dice via via quanti elementi sono arrivati: un telefono ci mette parecchio.
+fn children_with(folder: &IShellItem, found: &dyn Fn(usize)) -> (Vec<IShellItem>, bool) {
     let mut out = Vec::new();
     let Ok(list) = (unsafe { folder.BindToHandler::<_, IEnumShellItems>(None, &BHID_EnumItems) }) else {
         return (out, false);
@@ -669,6 +674,7 @@ fn children(folder: &IShellItem) -> (Vec<IShellItem>, bool) {
             return (out, true);
         }
         out.extend(chunk.into_iter().flatten());
+        found(out.len());
     }
 }
 
@@ -718,6 +724,22 @@ fn is_copied(dest: &Path, name: &str, size: u64, mtime: SystemTime) -> bool {
         .any(|t| t.duration_since(mtime).unwrap_or_else(|e| e.duration()) <= Duration::from_secs(2))
 }
 
+/// Limite per provare l'importazione senza copiare tutto il telefono.
+fn import_max() -> Option<usize> {
+    std::env::var("LUMETECA_IMPORTA_MAX").ok()?.parse().ok()
+}
+
+/// Solo le `n` foto più recenti; il video di una Live Photo va con la sua foto.
+fn latest(mut items: Vec<Incoming>, n: usize) -> Vec<Incoming> {
+    items.sort_by(|a, b| b.mtime.cmp(&a.mtime));
+    let mut kept = HashSet::new();
+    items.retain(|it| {
+        let stem = Path::new(&it.name).with_extension("");
+        kept.contains(&stem) || (kept.len() < n && kept.insert(stem))
+    });
+    items
+}
+
 fn import_all(
     items: Vec<Incoming>,
     mut res: ImportResult,
@@ -725,6 +747,10 @@ fn import_all(
     known: &dyn Fn(&str, u64) -> bool,
     progress: &dyn Fn(usize, usize),
 ) -> ImportResult {
+    let items = match import_max() {
+        Some(n) => latest(items, n),
+        None => items,
+    };
     let total = items.len();
     for (i, it) in items.into_iter().enumerate() {
         progress(i, total);
@@ -859,18 +885,47 @@ fn shell_file(item: IShellItem) -> Option<Incoming> {
     Some(Incoming { name, size, mtime, open })
 }
 
-fn shell_files(folder: &IShellItem, depth: usize, out: &mut Vec<Incoming>, failed: &mut usize) {
-    let (items, complete) = children(folder);
-    *failed += usize::from(!complete);
-    for item in items {
-        if is_folder(&item) {
-            if depth < 16 && !display_name(&item, SIGDN_NORMALDISPLAY).starts_with('.') {
-                shell_files(&item, depth + 1, out, failed);
+/// Foto e video nelle cartelle `roots`, dalle cartelle più recenti (i nomi sono progressivi);
+/// con `max` ci si ferma appena ce ne sono abbastanza. `reading(cartelle lette, cartelle, file trovati)`.
+fn shell_files(
+    roots: Vec<IShellItem>,
+    max: Option<usize>,
+    failed: &mut usize,
+    reading: &dyn Fn(usize, usize, usize),
+) -> Vec<Incoming> {
+    let mut out = Vec::new();
+    let mut queue: VecDeque<_> = roots.into_iter().map(|r| (r, 0)).collect();
+    let mut done = 0;
+    while let Some((folder, depth)) = queue.pop_front() {
+        let total = done + 1 + queue.len();
+        let before = out.len();
+        reading(done, total, before);
+        let (items, complete) = children_with(&folder, &|n| reading(done, total, before + n));
+        *failed += usize::from(!complete);
+        let mut inner = Vec::new();
+        for item in items {
+            if is_folder(&item) {
+                let name = display_name(&item, SIGDN_NORMALDISPLAY);
+                if depth < 16 && !name.starts_with('.') {
+                    inner.push((name, item));
+                }
+            } else {
+                out.extend(shell_file(item));
             }
-        } else {
-            out.extend(shell_file(item));
+        }
+        inner.sort_by(|a, b| b.0.cmp(&a.0));
+        queue.extend(inner.into_iter().map(|(_, item)| (item, depth + 1)));
+        done += 1;
+        if max.is_some_and(|n| shots(&out) >= n) {
+            break;
         }
     }
+    out
+}
+
+/// Quanti scatti: foto e video di una Live Photo contano uno.
+fn shots(items: &[Incoming]) -> usize {
+    items.iter().map(|it| Path::new(&it.name).with_extension("")).collect::<HashSet<_>>().len()
 }
 
 /// Come `import_paths`, da un dispositivo portatile elencato da `import_sources`.
@@ -878,6 +933,7 @@ pub fn import_device(
     id: &str,
     dest: &Path,
     known: &dyn Fn(&str, u64) -> bool,
+    reading: &dyn Fn(usize, usize, usize),
     progress: &dyn Fn(usize, usize),
 ) -> Result<ImportResult, String> {
     let _com = Com::init();
@@ -890,10 +946,7 @@ pub fn import_device(
         roots.push(device);
     }
     let mut res = ImportResult::default();
-    let mut items = Vec::new();
-    for r in &roots {
-        shell_files(r, 0, &mut items, &mut res.failed);
-    }
+    let items = shell_files(roots, import_max(), &mut res.failed, reading);
     if items.is_empty() {
         return Err("Nessuna foto trovata: sblocca il dispositivo, autorizza questo computer e riprova".into());
     }
@@ -941,6 +994,40 @@ mod tests {
 
     const NONE: &dyn Fn(&str, u64) -> bool = &|_, _| false;
     const QUIET: &dyn Fn(usize, usize) = &|_, _| {};
+
+    /// Misura su un iPhone collegato: `cargo test --lib tempi_iphone -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn tempi_iphone() {
+        let _com = Com::init();
+        for s in import_sources().iter().filter(|s| s.kind == "device") {
+            let t = Instant::now();
+            let device: IShellItem = unsafe { SHCreateItemFromParsingName(&HSTRING::from(&s.id), None) }.unwrap();
+            println!("{} dcim={} {:?}", s.name, dcim_folders(&device).len(), t.elapsed());
+            for m in children(&device).0 {
+                for f in children(&m).0 {
+                    let t = Instant::now();
+                    let (items, ok) = children(&f);
+                    let (n, listed) = (items.len(), t.elapsed());
+                    let media = items.into_iter().filter_map(shell_file).count();
+                    println!("{} {n} file, {media} foto, completo={ok}, elenco {listed:?}, totale {:?}", display_name(&f, SIGDN_NORMALDISPLAY), t.elapsed());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn solo_le_piu_recenti() {
+        let item = |name: &str, t: u64| Incoming {
+            name: name.into(),
+            size: None,
+            mtime: Some(UNIX_EPOCH + Duration::from_secs(t)),
+            open: Box::new(|| Err(String::new())),
+        };
+        let items = vec![item("1.HEIC", 1), item("3.MOV", 4), item("2.HEIC", 2), item("3.HEIC", 3), item("2.MOV", 1)];
+        let names: Vec<_> = latest(items, 2).into_iter().map(|i| i.name).collect();
+        assert_eq!(names, ["3.MOV", "3.HEIC", "2.HEIC", "2.MOV"]);
+    }
 
     #[test]
     fn nomi_ripuliti() {
@@ -1039,7 +1126,7 @@ mod tests {
         let id = shell_path(&d.0.join("tel")).to_string_lossy();
         let dest = d.0.join("dest");
         let last = Cell::new((0, 0));
-        let r = import_device(&id, &dest, NONE, &|a, b| last.set((a, b))).unwrap();
+        let r = import_device(&id, &dest, NONE, &|_, _, _| (), &|a, b| last.set((a, b))).unwrap();
         assert_eq!((r.imported, r.skipped, r.failed), (1, 0, 0));
         assert_eq!(last.get(), (1, 1));
         let out = dest.join("IMG_1.HEIC");
@@ -1047,9 +1134,9 @@ mod tests {
         let gap = |a: SystemTime, b: SystemTime| a.duration_since(b).unwrap_or_else(|e| e.duration());
         let time = |p: &Path| p.metadata().unwrap().modified().unwrap();
         assert!(gap(time(&out), time(&src)) < Duration::from_millis(1));
-        let r = import_device(&id, &dest, NONE, QUIET).unwrap();
+        let r = import_device(&id, &dest, NONE, &|_, _, _| (), QUIET).unwrap();
         assert_eq!((r.imported, r.skipped), (0, 1));
-        assert!(import_device(r"C:\non\esiste", &dest, NONE, QUIET).is_err());
+        assert!(import_device(r"C:\non\esiste", &dest, NONE, &|_, _, _| (), QUIET).is_err());
     }
 
     #[test]

@@ -2,4 +2,4 @@
 
 If you find a vulnerability, do not open a public issue: use [GitHub private reporting](https://github.com/OFFLuke/lumeteca/security/advisories/new). Include the version, the steps to reproduce it and what it allows.
 
-Fixes apply to the latest published version. The areas that matter most are iPhone access, reading files outside the library, and image or video files crafted to cause harm.
+Fixes apply to the latest published version. The areas that matter most are phone access, reading files outside the library, and image or video files crafted to cause harm.

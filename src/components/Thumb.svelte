@@ -1,6 +1,6 @@
 <script lang="ts">
   import { F, thumbUrl, type Asset } from "../lib/api";
-  import { dayLabel, duration } from "../lib/format";
+  import { dayLabel, dayShortLabel, duration } from "../lib/format";
   import Icon from "./Icon.svelte";
 
   let {
@@ -8,6 +8,7 @@
     px,
     badges = true,
     fit = false,
+    suggest = false,
     selecting = false,
     selected = false,
     onclick,
@@ -16,6 +17,8 @@
     px: number;
     badges?: boolean;
     fit?: boolean;
+    /** foto senza data: mostra la data del file come suggerimento */
+    suggest?: boolean;
     /** selezione in corso: mostra i cerchietti */
     selecting?: boolean;
     selected?: boolean;
@@ -65,7 +68,7 @@
   class:selected
   {onclick}
   data-id={asset.id}
-  aria-label={asset.k === 1 ? tr("Video del {0}", dayLabel(asset.t)) : tr("Foto del {0}", dayLabel(asset.t))}
+  aria-label={suggest ? tr("Data suggerita: {0}", dayLabel(asset.t)) : asset.k === 1 ? tr("Video del {0}", dayLabel(asset.t)) : tr("Foto del {0}", dayLabel(asset.t))}
   aria-pressed={selecting ? selected : undefined}
 >
   {#if !failed}
@@ -118,6 +121,9 @@
     {#if asset.f & F.DUAL_CAMERA}
       <span class="badge dual-cam"><Icon name="dual-camera" size={12} /></span>
     {/if}
+  {/if}
+  {#if suggest && px >= 110}
+    <span class="suggest" title={tr("Data suggerita: {0}", dayLabel(asset.t))}><Icon name="calendar" size={12} /> {dayShortLabel(asset.t)}</span>
   {/if}
   {#if selecting}
     <span class="tick" class:small={px < 100}>{#if selected}<Icon name="check" size={px < 100 ? 11 : 14} />{/if}</span>
@@ -204,6 +210,23 @@
     text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5));
     pointer-events: none;
+  }
+  .suggest {
+    position: absolute;
+    /* sopra i simboli in basso, lontano dal cerchietto e dall'etichetta in alto */
+    bottom: 24px;
+    left: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 10px);
+    padding: 2px 7px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
   }
   .dur {
     right: 6px;

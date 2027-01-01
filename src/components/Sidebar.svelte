@@ -133,11 +133,12 @@
   // ---------------------------------------------------------------- piè di pagina
 
   const libName = $derived(app.lib?.root.split(/[\\/]/).filter(Boolean).at(-1) ?? "");
+  const JOBS = $derived({ export: tr("Esportazione"), import: tr("Importazione"), "import-read": tr("Lettura del telefono") });
   const progress = $derived.by(() => {
     const out: { label: string; pct: number }[] = [];
     const add = (label: string, done: number, total: number) =>
       out.push({ label: `${label} ${done}/${total}`, pct: Math.max(3, Math.round((done / total) * 100)) });
-    if (app.job) add(app.job.job === "export" ? tr("Esportazione") : tr("Importazione"), app.job.done, app.job.total);
+    if (app.job) add(JOBS[app.job.job], app.job.done, app.job.total);
     if (app.progress?.phase === "files") out.push({ label: tr("Ricerca file…"), pct: 5 });
     else if (app.progress?.phase === "meta" && app.progress.total) add(tr("Lettura metadati"), app.progress.done, app.progress.total);
     else if (app.faceProgress?.total) add(tr("Riconoscimento volti"), app.faceProgress.done, app.faceProgress.total);
@@ -228,7 +229,7 @@
     </button>
     <button class="item" onclick={() => (app.dialog = { kind: "phone" })}>
       <span class="ic"><Icon name="screenshots" /></span>
-      <span class="label">{tr("iPhone…")}</span>
+      <span class="label">{tr("Telefono…")}</span>
     </button>
     <button class="item" onclick={() => (app.dialog = { kind: "about" })}>
       <span class="ic"><Icon name="info" /></span>

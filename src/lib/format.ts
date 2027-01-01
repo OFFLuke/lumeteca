@@ -7,6 +7,7 @@ const opts = (o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...o });
 
 const fDay = opts({ day: "numeric", month: "long", year: "numeric" });
+const fDayShort = opts({ day: "numeric", month: "short", year: "numeric" });
 const fDayLong = opts({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const fMonth = opts({ month: "long" });
 const fMonthYear = opts({ month: "long", year: "numeric" });
@@ -16,6 +17,8 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const d = (t: number) => new Date(t * 1000);
 
 export const dayLabel = (t: number) => fDay.format(d(t));
+/** "31 dic 2026" */
+export const dayShortLabel = (t: number) => fDayShort.format(d(t));
 export const dayLongLabel = (t: number) => cap(fDayLong.format(d(t)));
 /** "3–9 agosto 2023", "28 luglio – 4 agosto 2023" */
 export const rangeLabel = (from: number, to: number) => fDay.formatRange(d(from), d(to));

@@ -108,10 +108,18 @@
       {/if}
     </fieldset>
     {#if busy}
-      <p class="chosen" role="status">
-        {app.job?.job === "import" && app.job.total ? tr("Importazione {0} di {1}…", app.job.done, app.job.total) : tr("Importazione in corso…")}
-        <br />{tr("Puoi chiudere questa finestra: continua in sottofondo.")}
-      </p>
+      {@const job = app.job?.job === "export" ? null : app.job}
+      <div class="chosen" role="status">
+        {#if job?.job === "import-read"}
+          {tr("Lettura del telefono: cartella {0} di {1}, {2} file trovati…", job.done + 1, job.total, job.found)}
+        {:else if job}
+          {tr("Importazione {0} di {1}…", job.done, job.total)}
+        {:else}
+          {tr("Importazione in corso…")}
+        {/if}
+      </div>
+      <div class="bar"><div style:width="{job ? Math.max(3, (job.done / job.total) * 100) : 3}%"></div></div>
+      <p class="none">{tr("Puoi chiudere questa finestra: continua in sottofondo.")}</p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
@@ -144,6 +152,19 @@
   .pick {
     display: flex;
     gap: 8px;
+  }
+  .bar {
+    margin-top: 8px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-active);
+    overflow: hidden;
+  }
+  .bar div {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: width 0.2s ease-out;
   }
   .chosen {
     margin: 12px 0 0;

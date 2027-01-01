@@ -34,7 +34,7 @@
   <dl>
     <div>
       <dt><Icon name="calendar" size={20} /><span class="sr">{tr("Data")}</span></dt>
-      <dd>{#if a.f & F.NODATE}{tr("Senza data")}{:else}{dayLongLabel(a.t)}<small>{timeLabel(a.t)}</small>{/if}</dd>
+      <dd>{#if a.f & F.NODATE}{tr("Senza data")}<small>{tr("Data suggerita: {0}", `${dayLongLabel(a.t)}, ${timeLabel(a.t)}`)}</small>{:else}{dayLongLabel(a.t)}<small>{timeLabel(a.t)}</small>{/if}</dd>
     </div>
     {#if located}
       <div>
