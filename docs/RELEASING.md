@@ -11,8 +11,8 @@
 - [ ] Try the installer downloaded from a browser, and phone access from a real phone.
 - [ ] Check the sidebar on Windows 10, which has no transparency effect.
 - [ ] Remove the `open-pull-requests-limit: 0` lines from `.github/dependabot.yml`, so GitHub proposes dependency updates.
-- [ ] Make the repository public: *Settings → General → Danger Zone*.
-- [ ] Right after, enable *Settings → Advanced Security → Private vulnerability reporting* and protect the `main` branch.
+- [x] Make the repository public: *Settings → General → Danger Zone*.
+- [x] Right after, enable *Settings → Advanced Security → Private vulnerability reporting* and protect the `main` branch.
 
 ## For every version
 
