@@ -31,7 +31,7 @@ Almond Camera Roll opens a folder of photos and videos, such as an iPhone or iCl
 | --- | --- |
 | ![Filters](docs/filters.jpg) | ![Crop and straighten](docs/crop.jpg) |
 
-| People | Places |
+| People | Places, with the optional detailed map |
 | --- | --- |
 | ![People](docs/people.jpg) | ![Places](docs/places.jpg) |
 
