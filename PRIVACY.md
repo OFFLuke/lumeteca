@@ -13,6 +13,8 @@ Face data is used to group photos of the same person and is sensitive. If you sh
 
 With phone access off, Almond accepts no connections. When you turn it on, the PC shows your photos, read-only, to anyone who has the code and is on your home network, or on a private network (VPN) you have set up yourself. The connection uses HTTP, which is not encrypted, so enable it only on networks you trust. Anyone with the code can see the library: do not share it. You can revoke it with **Disconnect all phones…**.
 
+The **detailed map** in Places is off until you turn it on. While it is on, roads, streets and buildings are downloaded from [OpenFreeMap](https://openfreemap.org), so that service can see your IP address and the areas you look at. Your photos and their locations are never sent. Turn it off with the globe button on the map: Almond then uses its built-in map, which needs no Internet. Phones have their own setting.
+
 The buttons in the About window open web pages only when you press them. Donations are handled by GitHub Sponsors or Ko-fi, each under its own privacy policy.
 
 ## Deleting everything

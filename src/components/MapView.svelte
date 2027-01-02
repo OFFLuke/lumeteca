@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  import { LAKES, LAND, type Ring } from "../lib/land";
   import { CITIES, type City } from "../lib/places";
 
   // Coordinate "mondo": Mercatore da 0 a 1, largo 256·2^zoom pixel sullo schermo.
@@ -9,26 +8,6 @@
     return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
   };
   const latOf = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
-
-  /** Un solo tracciato; i poligoni si sovrappongono, quindi devono girare tutti nello stesso verso. */
-  function outline(rings: Ring[]) {
-    const path = new Path2D();
-    for (const ring of rings) {
-      const pts = ring.map(([lon, lat]) => [mx(lon), my(lat)]);
-      let area = 0;
-      pts.forEach(([x, y], i) => {
-        const [px, py] = pts[(i || pts.length) - 1];
-        area += px * y - x * py;
-      });
-      if (area < 0) pts.reverse();
-      pts.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
-      path.closePath();
-    }
-    return path;
-  }
-
-  let shapes: { land: Path2D; lakes: Path2D } | null = null;
-  const getShapes = () => (shapes ??= { land: outline(LAND), lakes: outline(LAKES) });
 
   interface Label {
     c: City;
@@ -79,16 +58,19 @@
 </script>
 
 <script lang="ts">
-  // Mappa delle foto, disegnata qui senza Internet: le posizioni non escono dal PC.
+  // Mappa delle foto. Lo sfondo è in lib/basemap.ts; qui foto, gesti ed elenco dei luoghi.
+  // Le foto e le loro posizioni non escono dal PC: dalla rete arrivano solo i riquadri della mappa.
   import { onMount, untrack } from "svelte";
   import { thumbUrl, type Asset } from "../lib/api";
+  import type { Basemap } from "../lib/basemap";
   import { docs, docsVersion } from "../lib/docs.svelte";
   import { plural } from "../lib/format";
+  import { background, CREDITS } from "../lib/mapstyle";
   import { focusPhoto, placeOf } from "../lib/places";
   import { app, shown } from "../lib/state.svelte";
   import Icon from "./Icon.svelte";
   import Thumb from "./Thumb.svelte";
-  import { num, tr } from "../lib/i18n";
+  import { language, num, tr } from "../lib/i18n";
 
   let { onopen }: { onopen: (list: Asset[], index: number) => void } = $props();
 
@@ -146,6 +128,32 @@
   // ------------------------------------------------------------ inquadratura
 
   let canvas: HTMLCanvasElement;
+  let backdrop: HTMLElement;
+  let basemap: Basemap | null = null;
+  /** si vede la mappa dettagliata? `null` finché lo sfondo non è pronto */
+  let detailed = $state<boolean | null>(null);
+  /** mappa dettagliata da Internet: la si sceglie, perché il servizio vede le zone guardate */
+  const ONLINE = "foto.onlineMap";
+  let online = $state(saved());
+
+  function saved(): boolean | null {
+    try {
+      const v = localStorage.getItem(ONLINE);
+      return v === null ? null : v === "1";
+    } catch {
+      return null;
+    }
+  }
+  function setOnline(on: boolean) {
+    online = on;
+    try {
+      localStorage.setItem(ONLINE, on ? "1" : "0");
+    } catch {}
+    basemap?.set(on, dark());
+  }
+  // alla prima apertura si chiede
+  let asking = $state(saved() === null);
+  const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
   let width = $state(0);
   let height = $state(0);
   let cx = 0.5;
@@ -227,6 +235,11 @@
     focusPhoto.id = null;
     return p;
   }
+
+  $effect(() => {
+    void width, height;
+    basemap?.resize();
+  });
 
   $effect(() => {
     if (!width || !height || !points.length) {
@@ -321,8 +334,8 @@
 
   // ---------------------------------------------------------------- disegno
 
-  const LIGHT = { land: "#f3f0e8", sea: "#b5d9ee", coast: "#93bdd6", grid: "rgba(0,0,0,0.07)", text: "#3c3c43", halo: "rgba(255,255,255,0.85)", tile: "#dcdce1", border: "#fff" };
-  const DARK = { land: "#35363a", sea: "#18232f", coast: "#4c5c6b", grid: "rgba(255,255,255,0.07)", text: "#dcdce0", halo: "rgba(20,22,26,0.85)", tile: "#4a4a4e", border: "#f5f5f7" };
+  const LIGHT = { grid: "rgba(0,0,0,0.07)", text: "#3c3c43", halo: "rgba(255,255,255,0.85)", tile: "#dcdce1", border: "#fff" };
+  const DARK = { grid: "rgba(255,255,255,0.07)", text: "#dcdce0", halo: "rgba(20,22,26,0.85)", tile: "#4a4a4e", border: "#f5f5f7" };
 
   let hits: { g: Group; x: number; y: number }[] = [];
   let raf = 0;
@@ -355,33 +368,21 @@
       canvas.height = h;
     }
     const ctx = canvas.getContext("2d")!;
-    const c = matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+    const c = dark() ? DARK : LIGHT;
     const s = 256 * 2 ** z;
     const left = width / 2 - cx * s;
     const top = height / 2 - cy * s;
 
-    // da vicino i contorni, precisi solo a qualche chilometro, sarebbero sbagliati: sfumano in una griglia
-    const near = Math.max(0, Math.min(1, (z - 10) / 1.5));
+    basemap?.view(cx * 360 - 180, latOf(cy), z);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = near < 1 ? c.sea : c.land;
-    ctx.fillRect(0, 0, w, h);
-    if (near < 1) {
-      const { land, lakes } = getShapes();
-      ctx.setTransform(s * dpr, 0, 0, s * dpr, left * dpr, top * dpr);
-      ctx.lineWidth = 1.6 / s;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = c.coast;
-      // prima il bordo e poi il riempimento, che copre le giunture interne tra i poligoni
-      ctx.stroke(land);
-      ctx.fillStyle = c.land;
-      ctx.fill(land);
-      ctx.fillStyle = c.sea;
-      ctx.fill(lakes);
-    }
+    ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // da vicino i contorni della mappa di base, precisi solo a qualche centinaio di metri, sarebbero
+    // sbagliati: sfumano in una griglia
+    const near = detailed === false ? Math.max(0, Math.min(1, (z - 11.5) / 1.5)) : 0;
     if (near > 0) {
       ctx.globalAlpha = near;
-      ctx.fillStyle = c.land;
+      ctx.fillStyle = background(c === DARK);
       ctx.fillRect(0, 0, width, height);
       const step = 2 ** -(Math.floor(z) + 1);
       ctx.beginPath();
@@ -412,7 +413,8 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    for (const l of labelsAt(Math.floor(z), ctx)) {
+    // la mappa dettagliata ha già i suoi nomi
+    for (const l of detailed === false ? labelsAt(Math.floor(z), ctx) : []) {
       const x = l.x * s + left;
       const y = l.y * s + top;
       if (x < -100 || y < -20 || x > width + 100 || y > height + 20) continue;
@@ -659,19 +661,40 @@
 
   onMount(() => {
     canvas.addEventListener("wheel", wheel, { passive: false });
-    const dark = matchMedia("(prefers-color-scheme: dark)");
-    dark.addEventListener("change", redraw);
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    const recolor = () => {
+      basemap?.set(!!online, dark());
+      redraw();
+    };
+    scheme.addEventListener("change", recolor);
+    let gone = false;
+    import("../lib/basemap")
+      .then((m) => m.createBasemap(backdrop, language, (d) => ((detailed = d), redraw())))
+      .then((b) => {
+        if (gone) return b.destroy();
+        basemap = b;
+        b.set(!!online, dark());
+        redraw();
+      })
+      .catch((e) => {
+        console.error(e); // senza WebGL restano nomi e foto
+        detailed = false;
+        redraw();
+      });
     // cambia anche spostando la finestra su uno schermo con un'altra scala
     window.addEventListener("resize", redraw);
     return () => {
       cancelAnimationFrame(raf);
-      dark.removeEventListener("change", redraw);
+      gone = true;
+      basemap?.destroy();
+      scheme.removeEventListener("change", recolor);
       window.removeEventListener("resize", redraw);
     };
   });
 </script>
 
 <div class="map" bind:clientWidth={width} bind:clientHeight={height}>
+  <div class="backdrop" bind:this={backdrop} aria-hidden="true"></div>
   <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
   <canvas
     bind:this={canvas}
@@ -686,11 +709,25 @@
     onkeydown={key}
   ></canvas>
 
+  {#if detailed}<small class="credits" class:aside={panel && !narrow}>{CREDITS}</small>{/if}
+
   <div class="controls">
+    <button class="icon-btn" class:on={online} title={tr("Mappa dettagliata")} aria-label={tr("Mappa dettagliata")} aria-pressed={!!online} onclick={() => (online === null ? (asking = true) : setOnline(!online))}><Icon name="globe" size={16} /></button>
     <button class="icon-btn" title={tr("Mostra tutte le foto")} aria-label={tr("Mostra tutte le foto")} disabled={!points.length} onclick={() => fly(...frame(points, 13))}><Icon name="map" size={16} /></button>
     <button class="icon-btn" title={tr("Ingrandisci")} aria-label={tr("Ingrandisci")} onclick={() => zoomBy(1)}><Icon name="plus" size={15} /></button>
     <button class="icon-btn" title={tr("Riduci")} aria-label={tr("Riduci")} onclick={() => zoomBy(-1)}><Icon name="minus" size={15} /></button>
   </div>
+
+  {#if asking && points.length}
+    <section class="ask" aria-label={tr("Mappa dettagliata")}>
+      <strong>{tr("Mappa dettagliata")}</strong>
+      <p>{tr("Strade, vie ed edifici si scaricano da OpenFreeMap mentre guardi la mappa. Il servizio vede il tuo indirizzo IP e le zone che apri, mai le tue foto.")}</p>
+      <div>
+        <button class="btn" onclick={() => (setOnline(false), (asking = false))}>{tr("No, grazie")}</button>
+        <button class="btn primary" onclick={() => (setOnline(true), (asking = false))}>{tr("Attiva")}</button>
+      </div>
+    </section>
+  {/if}
 
   {#if !points.length}
     <div class="none">
@@ -750,6 +787,46 @@
     inset: 0;
     overflow: hidden;
   }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .credits {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    font-size: 10px;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+  .credits.aside {
+    right: 320px;
+  }
+  .controls .on {
+    color: var(--accent);
+  }
+  .ask {
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    width: min(420px, calc(100% - 24px));
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 12px;
+    z-index: 1;
+  }
+  .ask p {
+    margin: 4px 0 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .ask div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
   canvas {
     position: absolute;
     inset: 0;
@@ -768,6 +845,7 @@
   }
   .controls,
   .panel,
+  .ask,
   .open {
     position: absolute;
     background: var(--toolbar);

@@ -32,7 +32,8 @@
         "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self' data: blob: http://foto.localhost foto:",
         "media-src": "'self' blob: http://foto.localhost foto:",
-        "connect-src": "'self' ipc: http://ipc.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost https://tiles.openfreemap.org",
+        "worker-src": "'self'",
         "font-src": "'self' data:",
         "object-src": "'none'",
         "base-uri": "'none'"
@@ -46,7 +47,7 @@
         "style-src": "'self' 'unsafe-inline' http://localhost:1420",
         "img-src": "'self' data: blob: http://foto.localhost foto: http://localhost:1420",
         "media-src": "'self' blob: http://foto.localhost foto:",
-        "connect-src": "'self' ipc: http://ipc.localhost http://localhost:1420 ws://localhost:1420",
+        "connect-src": "'self' ipc: http://ipc.localhost http://localhost:1420 ws://localhost:1420 https://tiles.openfreemap.org",
         "font-src": "'self' data: http://localhost:1420",
         "object-src": "'none'"
       }

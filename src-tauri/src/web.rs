@@ -31,7 +31,7 @@ const FOREVER: &str = "private, max-age=31536000, immutable";
 const REVALIDATE: &str = "private, no-cache";
 const NO_STORE: &str = "no-store";
 const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; \
-    img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; \
+    img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; font-src 'self'; \
     manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
 const LOCKED_PAGE: &str = r#"<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Almond Camera Roll</title><style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{margin:0;max-width:320px;opacity:.7}</style><h1>{title}</h1><p>{text}</p></html>"#;
@@ -797,7 +797,7 @@ fn page(app: &AppHandle, path: &str, cache: &'static str) -> Reply {
     };
     let mime = match path.rsplit('.').next().unwrap_or("") {
         "html" => "text/html; charset=utf-8",
-        "js" => "text/javascript; charset=utf-8",
+        "js" | "mjs" => "text/javascript; charset=utf-8",
         "css" => "text/css; charset=utf-8",
         "svg" => "image/svg+xml",
         "png" => "image/png",

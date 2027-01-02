@@ -39,9 +39,15 @@ const parts = meta.packages
     if (!texts.length && p.license_file && existsSync(join(dir, p.license_file))) texts.push(text(join(dir, p.license_file)));
     return { name: `${p.name} ${p.version}`, license: p.license ?? "see text", url: p.repository ?? `https://crates.io/crates/${p.name}`, authors: p.authors, texts };
   });
-for (const n of ["svelte", "@tauri-apps/api", "@tauri-apps/plugin-dialog"]) {
+// MapLibre ships its own dependencies inside its bundle
+const packages = new Set(["svelte", "@tauri-apps/api", "@tauri-apps/plugin-dialog", "maplibre-gl"]);
+for (const n of packages) {
   const dir = join("node_modules", n);
   const p = JSON.parse(text(join(dir, "package.json")));
+  if (n === "maplibre-gl" || packages.bundled) {
+    packages.bundled = true;
+    for (const d of Object.keys(p.dependencies ?? {})) if (!d.startsWith("@types/")) packages.add(d);
+  }
   parts.push({ name: `${n} ${p.version}`, license: p.license, url: `https://www.npmjs.com/package/${n}`, authors: [], texts: notices(dir) });
 }
 parts.sort((a, b) => a.name.localeCompare(b.name, "en"));
@@ -63,6 +69,11 @@ const out = [
   "- ONNX Runtime (Microsoft) | MIT | https://github.com/microsoft/onnxruntime",
   "- DirectML.dll (Microsoft) | Microsoft Software License Terms | https://www.nuget.org/packages/Microsoft.AI.DirectML",
   "- Microsoft Visual C++ Runtime | Microsoft Software License Terms | https://visualstudio.microsoft.com/license-terms/",
+  "",
+  "MAPS",
+  "- Natural Earth, built-in map | public domain | https://www.naturalearthdata.com",
+  "- OpenStreetMap contributors, optional detailed map | ODbL-1.0 | https://www.openstreetmap.org/copyright",
+  "- OpenMapTiles and OpenFreeMap, optional detailed map | https://openmaptiles.org, https://openfreemap.org",
   "",
   "LIBRARIES",
   ...parts.map((p) => `- ${p.name} | ${p.license} | ${p.url}`),

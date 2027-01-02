@@ -82,7 +82,7 @@ The PC must be on, but Almond can stay closed: while access is enabled, a small 
 
 ## Privacy
 
-Photos, faces, places and text stay on your PC. Almond collects no statistics and sends nothing. See [PRIVACY.md](PRIVACY.md) for details.
+Photos, faces, places and text stay on your PC. Almond collects no statistics and never sends your photos. The detailed map is optional and off by default. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Support the project
 

@@ -218,7 +218,7 @@
         {/if}
       {/key}
 
-      <div class="toolbar" class:two={twoRows}>
+      <div class="toolbar" class:wide={app.section === "places"} class:two={twoRows}>
         {#if person}
           <button class="icon-btn" title={tr("Tutte le persone")} aria-label={tr("Tutte le persone")} onclick={closePerson}><Icon name="back" size={17} /></button>
           <input
@@ -312,6 +312,10 @@
     flex: 1;
     min-width: 0;
     background: var(--bg);
+  }
+  /* la mappa non ha la barra di scorrimento */
+  .toolbar.wide {
+    right: 0;
   }
   .toolbar {
     position: absolute;
