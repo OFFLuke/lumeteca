@@ -808,7 +808,7 @@
                       }}>{f.name ? tr("È un'altra persona…") : tr("Dai un nome…")}</button
                     >
                     {#if f.person != null}
-                      <button class="btn danger" onclick={() => notThisPerson(f)}>
+                      <button class="btn" onclick={() => notThisPerson(f)}>
                         {f.name ? tr("Non è {0}", f.name) : tr("Non è questa persona")}
                       </button>
                     {/if}
@@ -960,7 +960,6 @@
     background: var(--bg); color: var(--text); font: inherit; font-size: 13px; outline: none;
   }
   .pf-menu input:focus { border-color: var(--accent); }
-  .btn.danger { color: #e5484d; }
   .pf-menu .row { display: flex; gap: 8px; }
   .edit { margin: 0 6px; padding: 4px 12px; }
   .more { position: relative; }
