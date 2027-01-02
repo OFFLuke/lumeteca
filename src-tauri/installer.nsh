@@ -2,6 +2,6 @@
 ; It is kept during an update, or the phone would no longer find the PC.
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $UpdateMode <> 1
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "io.github.offluke.lumeteca"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "io.github.offluke.almond"
   ${EndIf}
 !macroend

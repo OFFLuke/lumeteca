@@ -49,6 +49,15 @@ fn stable_hash_bytes(s: &[u8]) -> u64 {
     h
 }
 
+/// La cartella `new`, che prende il posto di `old` lasciata da quando l'app si chiamava Lumeteca.
+/// Se `old` non si può spostare (es. la vecchia app è ancora aperta) si continua a usare quella.
+fn inherited(new: PathBuf, old: &Path) -> PathBuf {
+    if !new.exists() && old.is_dir() && std::fs::rename(old, &new).is_err() {
+        return old.to_path_buf();
+    }
+    new
+}
+
 pub struct Library {
     pub root: PathBuf,
     /// cartella dei dati dell'app (indice + cache miniature)
@@ -63,7 +72,7 @@ impl Library {
         }
         // I dati stanno sull'SSD insieme alle foto; se la cartella è in sola
         // lettura (es. iCloud Photos) ripieghiamo sulla cartella dati dell'app.
-        let mut data = root.join(".lumeteca");
+        let mut data = inherited(root.join(".almond"), &root.join(".lumeteca"));
         if std::fs::create_dir_all(data.join("thumbs")).is_err() {
             let libs = fallback_base.join("libraries");
             data = libs.join(format!("{:016x}", stable_hash(&root.to_string_lossy())));
@@ -556,7 +565,7 @@ fn reveal(state: State<'_, AppState>, id: i64) -> Result<(), String> {
     Ok(())
 }
 
-const PROJECT: &str = "https://github.com/OFFLuke/lumeteca";
+const PROJECT: &str = "https://github.com/OFFLuke/almond-camera-roll";
 const SPONSORS: &str = "https://github.com/sponsors/OFFLuke";
 
 /// Indirizzo della pagina Ko-fi scritta in donations.json, se c'è.
@@ -1067,8 +1076,10 @@ pub fn run() {
             });
         })
         .setup(move |app| {
-            let config_dir = app.path().app_config_dir()?;
-            let data_dir = app.path().app_data_dir()?;
+            let old = app.config().identifier.replace("almond", "lumeteca");
+            let inherit = |dir: PathBuf| inherited(dir.clone(), &dir.with_file_name(&old));
+            let config_dir = inherit(app.path().app_config_dir()?);
+            let data_dir = inherit(app.path().app_data_dir()?);
             // i modelli viaggiano come risorse dell'app; in sviluppo stanno in src-tauri/models
             let models_dir = app
                 .path()
@@ -1160,4 +1171,27 @@ pub fn run() {
         ])
         .run(context)
         .expect("errore durante l'avvio di Foto");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inherits_the_old_folder_once() {
+        let root = std::env::temp_dir().join(format!("almond-inherit-{}", std::process::id()));
+        let (new, old) = (root.join("new"), root.join("old"));
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("index.sqlite"), "1").unwrap();
+        // spostata con il contenuto
+        assert_eq!(inherited(new.clone(), &old), new);
+        assert!(new.join("index.sqlite").is_file() && !old.exists());
+        // una cartella nuova già presente non si tocca
+        std::fs::create_dir_all(&old).unwrap();
+        assert_eq!(inherited(new.clone(), &old), new);
+        assert!(old.is_dir() && new.join("index.sqlite").is_file());
+        std::fs::remove_dir_all(&root).unwrap();
+        // senza nulla da ereditare resta la cartella nuova
+        assert_eq!(inherited(new.clone(), &old), new);
+    }
 }

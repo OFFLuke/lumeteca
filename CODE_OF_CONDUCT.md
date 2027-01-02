@@ -1,6 +1,6 @@
 # Code of conduct
 
-We want everyone to feel comfortable taking part in Lumeteca.
+We want everyone to feel comfortable taking part in Almond.
 
 - Treat others with respect, even when you disagree.
 - Criticise ideas and code, not people.

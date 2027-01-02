@@ -1,13 +1,13 @@
 <p align="center"><img src="public/logo.png" width="112" alt=""></p>
-<h1 align="center">Lumeteca</h1>
+<h1 align="center">Almond Camera Roll</h1>
 <p align="center">Your photos and videos, on your own PC. Free and open source, for Windows.</p>
-<p align="center"><a href="https://github.com/OFFLuke/lumeteca/releases/latest"><b>Download</b></a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://github.com/OFFLuke/almond-camera-roll/releases/latest"><b>Download</b></a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-Lumeteca opens a folder of photos and videos, such as an iPhone or iCloud export, and turns it into a library you can browse. No account is needed and your original files stay where they are.
+Almond Camera Roll opens a folder of photos and videos, such as an iPhone or iCloud export, and turns it into a library you can browse. No account is needed and your original files stay where they are.
 
 > Available in English, Italian, Spanish, French, German and Brazilian Portuguese. The app follows the language of Windows; you can change it in **About and donations…**.
 
-![The Lumeteca library](docs/library.jpg)
+![The Almond library](docs/library.jpg)
 
 ## Features
 
@@ -56,15 +56,15 @@ On the phone, in the browser:
 
 You need 64-bit Windows 10 or 11. Administrator rights are not required.
 
-1. Download the installer from the [releases page](https://github.com/OFFLuke/lumeteca/releases/latest) and open it.
+1. Download the installer from the [releases page](https://github.com/OFFLuke/almond-camera-roll/releases/latest) and open it.
 2. Windows may show “Windows protected your PC”, because the installer has no paid code signature. Before continuing, you can compare its hash with `SHA256SUMS.txt`, published next to it:
 
    ```powershell
-   Get-FileHash .\Lumeteca_*_x64-setup.exe
+   Get-FileHash .\Almond-Camera-Roll_*_x64-setup.exe
    ```
 
    If they match, choose **More info → Run anyway**.
-3. Open Lumeteca and choose your photo folder.
+3. Open Almond and choose your photo folder.
 
 [FFmpeg](https://ffmpeg.org) is useful for the thumbnails of some videos. iPhone HEIC photos need the HEIF and HEVC extensions from the Microsoft Store.
 
@@ -74,19 +74,19 @@ You need 64-bit Windows 10 or 11. Administrator rights are not required.
 2. With the phone on the same home network, scan the code with the camera.
 3. In the browser menu (on iPhone: **Share**) choose **Add to Home Screen**.
 
-The PC must be on, but Lumeteca can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Disconnect all phones…** revokes the codes already used.
+The PC must be on, but Almond can stay closed: while access is enabled, a small windowless server starts with Windows. Access is off until you enable it, is read-only and never shows hidden or deleted photos. **Disconnect all phones…** revokes the codes already used.
 
-**Away from home?** Lumeteca only works on your home network and needs nothing else. If you also want your photos elsewhere without setting up a server, a private network app such as [Tailscale](https://tailscale.com) is one option. It is a separate service, not part of Lumeteca. With it running on both devices, press **Copy link** and, in the link, replace the PC's address with the one Tailscale gives it.
+**Away from home?** Almond only works on your home network and needs nothing else. If you also want your photos elsewhere without setting up a server, a private network app such as [Tailscale](https://tailscale.com) is one option. It is a separate service, not part of Almond. With it running on both devices, press **Copy link** and, in the link, replace the PC's address with the one Tailscale gives it.
 
-**The phone does not connect?** If you declined the Windows prompt, the firewall is blocking the app. Open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow Lumeteca on private networks. This change needs an administrator.
+**The phone does not connect?** If you declined the Windows prompt, the firewall is blocking the app. Open *Windows Security → Firewall & network protection → Allow an app through firewall* and allow Almond on private networks. This change needs an administrator.
 
 ## Privacy
 
-Photos, faces, places and text stay on your PC. Lumeteca collects no statistics and sends nothing. See [PRIVACY.md](PRIVACY.md) for details.
+Photos, faces, places and text stay on your PC. Almond collects no statistics and sends nothing. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Support the project
 
-Lumeteca is free and will stay complete for everyone. If you find it useful you can donate on [Ko-fi](https://ko-fi.com/sickoo). Donations are optional and unlock nothing.
+Almond is free and will stay complete for everyone. If you find it useful you can donate on [Ko-fi](https://ko-fi.com/sickoo). Donations are optional and unlock nothing.
 
 ## Development
 
@@ -105,4 +105,4 @@ The app is built with Tauri 2, Rust, Svelte 5 and SQLite. To take part, read [CO
 
 [MIT](LICENSE). Bundled components keep their own licences, collected in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). The photos in the screenshots are by [Unsplash photographers](docs/PHOTO-CREDITS.md).
 
-Lumeteca is an independent project, not affiliated with or endorsed by Apple Inc. iPhone, iCloud, Live Photo and Safari are trademarks of Apple Inc., mentioned only to describe compatibility.
+Almond is an independent project, not affiliated with or endorsed by Apple Inc. iPhone, iCloud, Live Photo and Safari are trademarks of Apple Inc., mentioned only to describe compatibility.

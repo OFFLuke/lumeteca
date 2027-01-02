@@ -4,7 +4,7 @@
 //! hanno la chiave contenuta nel QR. Ogni richiesta ricontrolla chiave, rete e visibilità della
 //! foto, quindi revocare la chiave o nascondere una foto ha effetto subito.
 //!
-//! Il server vive in un processo suo, `lumeteca.exe --server`, senza finestra: parte con Windows e
+//! Il server vive in un processo suo, `almond.exe --server`, senza finestra: parte con Windows e
 //! resta acceso anche ad app chiusa. L'app lo comanda scrivendo le impostazioni, che lui rilegge
 //! a ogni richiesta; il server non le scrive mai.
 
@@ -26,7 +26,7 @@ const MAX_HEAD: u64 = 16 * 1024;
 /// argomento che avvia il solo server, senza finestra
 pub const SERVER_ARG: &str = "--server";
 const STATE: &str = "/api/stato";
-const COOKIE: &str = "lumeteca";
+const COOKIE: &str = "almond";
 const FOREVER: &str = "private, max-age=31536000, immutable";
 const REVALIDATE: &str = "private, no-cache";
 const NO_STORE: &str = "no-store";
@@ -34,15 +34,15 @@ const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsa
     img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; \
     manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
-const LOCKED_PAGE: &str = r#"<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumeteca</title><style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{margin:0;max-width:320px;opacity:.7}</style><h1>{title}</h1><p>{text}</p></html>"#;
+const LOCKED_PAGE: &str = r#"<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Almond Camera Roll</title><style>:root{color-scheme:light dark}body{font:17px/1.45 -apple-system,system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{margin:0;max-width:320px;opacity:.7}</style><h1>{title}</h1><p>{text}</p></html>"#;
 /// lingua, titolo e testo della pagina per un telefono non collegato; la prima vale per le lingue che mancano
 const LOCKED_TEXTS: [(&str, &str, &str); 6] = [
-    ("en", "iPhone not connected", "On the PC, open Lumeteca, choose “iPhone…” and scan the QR code again."),
-    ("it", "iPhone non collegato", "Sul PC apri Lumeteca, scegli «iPhone…» e inquadra di nuovo il codice QR."),
-    ("es", "iPhone no conectado", "En el PC abre Lumeteca, elige «iPhone…» y vuelve a escanear el código QR."),
-    ("fr", "iPhone non connecté", "Sur le PC, ouvrez Lumeteca, choisissez « iPhone… » et scannez à nouveau le code QR."),
-    ("de", "iPhone nicht verbunden", "Öffne Lumeteca auf dem PC, wähle „iPhone …“ und scanne den QR-Code erneut."),
-    ("pt", "iPhone não conectado", "No PC, abra o Lumeteca, escolha “iPhone…” e escaneie o código QR de novo."),
+    ("en", "Phone not connected", "On the PC, open Almond, choose “Phone…” and scan the QR code again."),
+    ("it", "Telefono non collegato", "Sul PC apri Almond, scegli «Telefono…» e inquadra di nuovo il codice QR."),
+    ("es", "Teléfono no conectado", "En el PC abre Almond, elige «Teléfono…» y vuelve a escanear el código QR."),
+    ("fr", "Téléphone non connecté", "Sur le PC, ouvrez Almond, choisissez « Téléphone… » et scannez à nouveau le code QR."),
+    ("de", "Handy nicht verbunden", "Öffne Almond auf dem PC, wähle „Handy …“ und scanne den QR-Code erneut."),
+    ("pt", "Celular não conectado", "No PC, abra o Almond, escolha “Celular…” e escaneie o código QR de novo."),
 ];
 
 // ----------------------------------------------------------------- impostazioni
@@ -142,7 +142,7 @@ fn probe(p: &Phone) -> Probe {
     if s.write_all(ask.as_bytes()).is_err() || s.take(4096).read_to_string(&mut answer).is_err() {
         return Probe::Foreign;
     }
-    match answer.split_once("\r\n\r\nlumeteca ").and_then(|(_, n)| n.trim().parse().ok()) {
+    match answer.split_once("\r\n\r\nalmond ").and_then(|(_, n)| n.trim().parse().ok()) {
         Some(n) => Probe::Ours(n),
         None => Probe::Foreign,
     }
@@ -235,7 +235,7 @@ fn serve_until_off(app: &AppHandle) -> Option<()> {
         (p.enabled && !p.token.is_empty()).then(|| p.port.unwrap_or(PORT))
     };
     // nelle prove si resta sul PC: aprirsi alla rete fa comparire l'avviso del firewall
-    let only_here = std::env::var_os("LUMETECA_SOLO_LOCALE").is_some();
+    let only_here = std::env::var_os("ALMOND_SOLO_LOCALE").is_some();
     let ip = if only_here { Ipv4Addr::LOCALHOST } else { Ipv4Addr::UNSPECIFIED };
     // un server appena spento può tenere la porta ancora per un attimo
     let limit = Instant::now() + Duration::from_secs(10);
@@ -728,7 +728,7 @@ fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply 
         if !link.peer.is_loopback() {
             return Reply::not_found();
         }
-        return Reply::text(200, &format!("lumeteca {}", state.web.seen_by(&key)));
+        return Reply::text(200, &format!("almond {}", state.web.seen_by(&key)));
     }
     *state.web.key_seen.lock().unwrap() = key.clone();
     state.web.last_seen.store(chrono::Utc::now().timestamp(), Ordering::Relaxed);
@@ -738,7 +738,7 @@ fn route(app: &AppHandle, state: &AppState, req: &Request, link: Link) -> Reply 
         "/manifest.json" => {
             // l'app sulla schermata Home non condivide i cookie con Safari: entra con la chiave
             let m = serde_json::json!({
-                "name": "Lumeteca", "short_name": "Lumeteca", "start_url": format!("/entra?k={key}"), "scope": "/",
+                "name": "Almond Camera Roll", "short_name": "Almond", "start_url": format!("/entra?k={key}"), "scope": "/",
                 "display": "standalone", "background_color": "#000000", "theme_color": "#000000",
                 "icons": [{ "src": "/icona.png", "sizes": "256x256", "type": "image/png" }]
             });
@@ -952,8 +952,8 @@ mod tests {
         assert_eq!(a.len(), 32);
         assert_ne!(a, b);
         assert!(same_token(&a, &a) && !same_token(&a, &b) && !same_token("", "") && !same_token(&a, &a[..31]));
-        assert_eq!(cookie_token("x=1; lumeteca=abc; y=2"), "abc");
-        assert_eq!(cookie_token("lumetecax=abc"), "");
+        assert_eq!(cookie_token("x=1; almond=abc; y=2"), "abc");
+        assert_eq!(cookie_token("almondx=abc"), "");
     }
 
     #[test]
@@ -969,9 +969,9 @@ mod tests {
 
     #[test]
     fn requests() {
-        let r = read("GET /foto/thumb/3?s=256 HTTP/1.1\r\nCookie: lumeteca=k\r\nAccept-Encoding: gzip, br\r\nRange: bytes=0-1\r\n\r\n");
+        let r = read("GET /foto/thumb/3?s=256 HTTP/1.1\r\nCookie: almond=k\r\nAccept-Encoding: gzip, br\r\nRange: bytes=0-1\r\n\r\n");
         let r = r.unwrap().unwrap();
-        assert_eq!((r.path.as_str(), r.query.as_str(), r.cookie.as_str(), r.gzip), ("/foto/thumb/3", "s=256", "lumeteca=k", true));
+        assert_eq!((r.path.as_str(), r.query.as_str(), r.cookie.as_str(), r.gzip), ("/foto/thumb/3", "s=256", "almond=k", true));
         assert!(read("").unwrap().is_none());
         assert_eq!(read("POST / HTTP/1.1\r\n\r\n").unwrap_err(), 405);
         assert_eq!(read("GET / HTTP/1.1\r\nContent-Length: 5\r\n\r\nciao!").unwrap_err(), 413);

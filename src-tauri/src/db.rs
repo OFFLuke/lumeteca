@@ -1,4 +1,4 @@
-//! Indice SQLite della libreria (vive in `<libreria>/.lumeteca/index.sqlite`).
+//! Indice SQLite della libreria (vive in `<libreria>/.almond/index.sqlite`).
 
 use rusqlite::Connection;
 use std::path::Path;

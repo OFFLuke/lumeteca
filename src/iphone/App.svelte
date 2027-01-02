@@ -47,7 +47,7 @@
   <main class="empty">
     <Icon name="screenshots" size={52} />
     <h1>{tr("Collega il telefono")}</h1>
-    <span>{tr("In Lumeteca sul PC apri “Telefono…” e inquadra il codice QR con la fotocamera.")}</span>
+    <span>{tr("In Almond sul PC apri “Telefono…” e inquadra il codice QR con la fotocamera.")}</span>
     <button class="wide soft" onclick={load} disabled={data.busy}>{tr("Riprova")}</button>
   </main>
 {:else if !data.loaded}
@@ -57,7 +57,7 @@
       <h1>{tr("PC non raggiungibile")}</h1>
       <ul>
         <li>{tr("Il PC è acceso e non in sospensione")}</li>
-        <li>{tr("L'accesso dal telefono è attivo in Lumeteca")}</li>
+        <li>{tr("L'accesso dal telefono è attivo in Almond")}</li>
         <li>{tr("Il telefono è sul Wi-Fi di casa")}</li>
       </ul>
       <button class="wide" onclick={load} disabled={data.busy}>{data.busy ? tr("Provo…") : tr("Riprova")}</button>

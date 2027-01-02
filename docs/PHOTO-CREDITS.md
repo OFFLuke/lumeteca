@@ -1,6 +1,6 @@
 # Photo credits
 
-The photos in the README screenshots come from [Unsplash](https://unsplash.com), through [Lorem Picsum](https://picsum.photos), and are used under the [Unsplash License](https://unsplash.com/license). They are not covered by Lumeteca's MIT licence and are not included in the app. Dates, places, albums and the names given to people in the screenshots are made up. Thanks to:
+The photos in the README screenshots come from [Unsplash](https://unsplash.com), through [Lorem Picsum](https://picsum.photos), and are used under the [Unsplash License](https://unsplash.com/license). They are not covered by Almond's MIT licence and are not included in the app. Dates, places, albums and the names given to people in the screenshots are made up. Thanks to:
 
 - 贝莉儿 NG: [photo](https://unsplash.com/photos/bviex5lwf3s)
 - Afroz Nawaf: [photo](https://unsplash.com/photos/dSyWD7oRns8)

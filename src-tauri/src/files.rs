@@ -726,7 +726,7 @@ fn is_copied(dest: &Path, name: &str, size: u64, mtime: SystemTime) -> bool {
 
 /// Limite per provare l'importazione senza copiare tutto il telefono.
 fn import_max() -> Option<usize> {
-    std::env::var("LUMETECA_IMPORTA_MAX").ok()?.parse().ok()
+    std::env::var("ALMOND_IMPORTA_MAX").ok()?.parse().ok()
 }
 
 /// Solo le `n` foto più recenti; il video di una Live Photo va con la sua foto.

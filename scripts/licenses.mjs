@@ -53,8 +53,8 @@ const bare = parts.filter((p) => !p.texts.length);
 
 const out = [
   "THIRD-PARTY LICENSES",
-  "Lumeteca uses the components listed below. Each remains under its own licence.",
-  "Where a component offers more than one licence (OR), Lumeteca uses it under one of them.",
+  "Almond Camera Roll uses the components listed below. Each remains under its own licence.",
+  "Where a component offers more than one licence (OR), Almond uses it under one of them.",
   "MPL-2.0 components are used unmodified: their source is at the address shown.",
   rule,
   "MODELS AND NATIVE LIBRARIES",

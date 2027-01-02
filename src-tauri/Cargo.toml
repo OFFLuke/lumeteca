@@ -1,13 +1,13 @@
 [package]
-name = "lumeteca"
-version = "0.1.0"
+name = "almond"
+version = "0.2.0"
 description = "Photo and video library for Windows, entirely on your PC"
 license = "MIT"
-repository = "https://github.com/OFFLuke/lumeteca"
+repository = "https://github.com/OFFLuke/almond-camera-roll"
 edition = "2021"
 
 [lib]
-name = "lumeteca_lib"
+name = "almond_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -1,6 +1,6 @@
 name: Release
 
-# A tag such as v0.1.0 prepares a draft release with the installer, to be published by hand.
+# A tag such as v0.2.0 prepares a draft release with the installer, to be published by hand.
 # Started by hand, it only builds a test installer, downloadable from the run page.
 on:
   push:
@@ -63,10 +63,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory output | Out-Null
-          Copy-Item src-tauri/target/release/bundle/nsis/*.exe output/
+          Get-Item src-tauri/target/release/bundle/nsis/*.exe | Copy-Item -Destination { "output/$($_.Name.Replace(' ', '-'))" }
           Get-ChildItem output/*.exe | ForEach-Object {
             "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-          } | Set-Content output/SHA256SUMS.txt
+          } | Join-String -Separator "`n" -OutputSuffix "`n" | Set-Content output/SHA256SUMS.txt -NoNewline
           Get-Content output/SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:
@@ -107,4 +107,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" output/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "Lumeteca $GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" output/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "Almond Camera Roll $GITHUB_REF_NAME"

@@ -24,7 +24,7 @@
 <div class="head">
   <img src="/logo.png" alt="" width="56" height="56" />
   <div>
-    <h2 id="dialog-title">Lumeteca</h2>
+    <h2 id="dialog-title">Almond Camera Roll</h2>
     <span>{version ? tr("Versione {0}", version) : ""}</span>
   </div>
 </div>
@@ -44,7 +44,7 @@
 </label>
 {#if DONATIONS_OPEN}
   <section>
-    <h3>{tr("Sostieni Lumeteca")}</h3>
+    <h3>{tr("Sostieni Almond")}</h3>
     <p>{tr("La donazione è facoltativa e non sblocca funzioni. Il pagamento avviene nel browser.")}</p>
     <div class="links">
       {#if KOFI_OPEN}

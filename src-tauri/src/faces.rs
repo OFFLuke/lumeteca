@@ -68,7 +68,7 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(models: &Path) -> Result<Self, String> {
-        let env = ort::init().with_name("lumeteca").build().map_err(|e| e.to_string())?;
+        let env = ort::init().with_name("almond").build().map_err(|e| e.to_string())?;
         let open = |f: &str| -> Result<Session, String> {
             let path = models.join(f);
             if !path.is_file() {

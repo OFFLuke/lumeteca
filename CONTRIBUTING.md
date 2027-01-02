@@ -1,6 +1,6 @@
-# Contributing to Lumeteca
+# Contributing to Almond Camera Roll
 
-Reports and ideas belong in the [issues](https://github.com/OFFLuke/lumeteca/issues). For a large change, open one before writing code.
+Reports and ideas belong in the [issues](https://github.com/OFFLuke/almond-camera-roll/issues). For a large change, open one before writing code.
 
 1. Fork the repository and create a branch, for example `fix/video-date`.
 2. Keep the change small, and add a test when you change the engine in `src-tauri`.

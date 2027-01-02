@@ -38,7 +38,7 @@
   );
 
   const readable = (e: unknown) =>
-    /command .*not found/i.test(String(e)) ? tr("Questa versione di Lumeteca non ha ancora l'accesso dal telefono: chiudi e riapri l'app.") : trError(e);
+    /command .*not found/i.test(String(e)) ? tr("Questa versione di Almond non ha ancora l'accesso dal telefono: chiudi e riapri l'app.") : trError(e);
 
   function show(s: PhoneStatus) {
     status = s;
@@ -176,13 +176,13 @@
     {#if seen}
       {tr("Ultimo accesso: {0}", seen)}
     {:else}
-      {tr("Se Windows chiede di consentire a Lumeteca l'accesso alla rete, accetta. Se l'hai rifiutato, consenti Lumeteca sulle reti private nelle impostazioni del firewall.")}
+      {tr("Se Windows chiede di consentire ad Almond l'accesso alla rete, accetta. Se l'hai rifiutato, consenti Almond sulle reti private nelle impostazioni del firewall.")}
     {/if}
   </p>
 {:else if enabled && busy}
   <p class="note" role="status">{tr("Attivazione…")}</p>
 {/if}
-<p class="note">{tr("Il PC dev'essere acceso, ma Lumeteca può restare chiusa: questo accesso parte da solo con Windows. Le foto nascoste ed eliminate non si vedono mai sul telefono.")}</p>
+<p class="note">{tr("Il PC dev'essere acceso, ma Almond può restare chiusa: questo accesso parte da solo con Windows. Le foto nascoste ed eliminate non si vedono mai sul telefono.")}</p>
 
 {#if asking}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->

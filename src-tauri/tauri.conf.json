@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Lumeteca",
-  "version": "0.1.0",
-  "identifier": "io.github.offluke.lumeteca",
+  "productName": "Almond Camera Roll",
+  "version": "0.2.0",
+  "identifier": "io.github.offluke.almond",
   "build": {
     "beforeDevCommand": "npm run build && npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Lumeteca",
+        "title": "Almond Camera Roll",
         "width": 1280,
         "height": 820,
         "minWidth": 720,
@@ -68,7 +68,7 @@
       "icons/icon.ico"
     ],
     "publisher": "OFFLuke",
-    "homepage": "https://github.com/OFFLuke/lumeteca",
+    "homepage": "https://github.com/OFFLuke/almond-camera-roll",
     "license": "MIT",
     "licenseFile": "../LICENSE",
     "copyright": "Copyright (c) 2026 OFFLuke",

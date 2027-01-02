@@ -658,7 +658,7 @@ mod tests {
     }
 
     /// Prova sui dati veri senza scrivere nella libreria: ANALYSIS_DB è una copia
-    /// dell'indice, ANALYSIS_DATA la cartella `.lumeteca` da cui leggere le miniature.
+    /// dell'indice, ANALYSIS_DATA la cartella `.almond` da cui leggere le miniature.
     /// ANALYSIS_STEP=20 analizza un elemento ogni 20.
     /// cargo test --lib on_real_library -- --ignored --nocapture
     #[test]
