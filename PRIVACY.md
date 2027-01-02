@@ -15,6 +15,8 @@ With phone access off, Almond accepts no connections. When you turn it on, the P
 
 The **detailed map** in Places is off until you turn it on. While it is on, roads, streets and buildings are downloaded from [OpenFreeMap](https://openfreemap.org), so that service can see your IP address and the areas you look at. Your photos and their locations are never sent. Turn it off with the globe button on the map: Almond then uses its built-in map, which needs no Internet. Phones have their own setting.
 
+**Updates.** When Almond opens, and once a day while it stays open, it asks GitHub whether there is a new version. GitHub can see your IP address and that the request comes from Almond; nothing about you or your photos is sent. The new version is downloaded from GitHub only when you press **Update**. You can turn the check off in **Settings**.
+
 The buttons in the About window open web pages only when you press them. Donations are handled by GitHub Sponsors or Ko-fi, each under its own privacy policy.
 
 ## Deleting everything

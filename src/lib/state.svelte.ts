@@ -44,11 +44,12 @@ export const SECTIONS: Record<Section, { label: string; test: (a: Asset) => bool
 /** Lato delle miniature per i livelli di zoom di "Tutte le foto". */
 export const ZOOM_TILES = [56, 84, 120, 170, 240, 340];
 
-function loadFlag(key: string) {
+export function loadFlag(key: string, fallback = false) {
   try {
-    return localStorage.getItem(key) === "1";
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v === "1";
   } catch {
-    return false;
+    return fallback;
   }
 }
 
@@ -58,11 +59,30 @@ export function saveFlag(key: string, on: boolean) {
   } catch {}
 }
 
+const VIEW = "foto.view";
+
+/** Vista con cui si apre la Libreria. */
+export function savedView(): View {
+  try {
+    const v = localStorage.getItem(VIEW);
+    return v === "years" || v === "months" || v === "days" ? v : "all";
+  } catch {
+    return "all";
+  }
+}
+
+export function saveView(v: View) {
+  try {
+    localStorage.setItem(VIEW, v);
+  } catch {}
+}
+
 export type Dialog =
   | { kind: "export"; ids: number[] }
   | { kind: "import" }
   | { kind: "phone" }
   | { kind: "about" }
+  | { kind: "settings" }
   /** crea un album (con le foto `ids`), una cartella o un album smart; `edit` = modifica quello esistente */
   | { kind: "album"; albumKind: 0 | 1 | 2; ids: number[]; edit?: Album }
   | { kind: "add-to-album"; ids: number[] }
@@ -77,10 +97,12 @@ export const app = $state({
   ready: false,
   assets: [] as Asset[],
   section: "library" as Section,
-  view: "all" as View,
+  view: savedView(),
   zoom: 2,
   /** griglia con le proporzioni originali invece dei quadrati ritagliati */
   aspect: loadFlag("foto.aspect"),
+  /** striscia di miniature sotto la foto aperta */
+  filmstrip: loadFlag("foto.filmstrip", true),
   progress: null as Progress | null,
   /** analisi dei volti in sottofondo */
   faceProgress: null as FaceProgress | null,

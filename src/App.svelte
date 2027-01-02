@@ -11,6 +11,8 @@
   import { closePerson, refreshPersons, renamePerson } from "./lib/people";
   import { searchAssets } from "./lib/search";
   import { app, saveFlag, SECTIONS, selected, shown, ZOOM_TILES, type View } from "./lib/state.svelte";
+  import { loadTheme, setTheme } from "./lib/theme";
+  import { watchUpdates } from "./lib/updates.svelte";
   import CardsView from "./components/CardsView.svelte";
   import ContextMenu from "./components/ContextMenu.svelte";
   import DaysView from "./components/DaysView.svelte";
@@ -121,6 +123,11 @@
   }
 
   function onKey(e: KeyboardEvent) {
+    if (e.ctrlKey && !e.altKey && e.key === "," && app.lib && !app.dialog && !app.editing && !app.slideshow) {
+      e.preventDefault();
+      app.dialog = { kind: "settings" };
+      return;
+    }
     if (!grid || !app.lib || app.viewer || app.editing || app.slideshow || app.dialog || app.menu) return;
     const t = e.target as HTMLElement;
     if (t.isContentEditable || t.matches?.("textarea, select, input:not([type=range])")) return;
@@ -144,7 +151,9 @@
   const canDrop = () => !!app.lib && !app.dialog && !app.editing && !app.slideshow;
 
   onMount(() => {
+    if (loadTheme() !== "system") setTheme(loadTheme()).catch(fail);
     refresh();
+    const stopUpdates = watchUpdates();
     const un = [
       listen<Progress>("scan-progress", (e) => (app.progress = e.payload)),
       listen("library-updated", () => refresh()),
@@ -170,7 +179,10 @@
         }
       }),
     ];
-    return () => un.forEach((p) => p.then((f) => f()));
+    return () => {
+      stopUpdates();
+      un.forEach((p) => p.then((f) => f()));
+    };
   });
 </script>
 
@@ -294,7 +306,7 @@
     <ContextMenu x={app.menu.x} y={app.menu.y} entries={photoActions(app.menu.ids)} onclose={() => (app.menu = null)} />
   {/if}
   {#if dropping}<div class="drop">{tr("Rilascia per importare")}</div>{/if}
-  <Dialogs />
+  <Dialogs onchangelibrary={pickLibrary} />
   <Toast />
 {/if}
 

@@ -213,51 +213,6 @@
 {/if}
 
 <style>
-  .switch {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 6px 0;
-    border-radius: 7px;
-    font-weight: 500;
-  }
-  .switch:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .switch[aria-disabled="true"] {
-    opacity: 0.45;
-  }
-  .track {
-    width: 40px;
-    height: 24px;
-    padding: 2px;
-    border-radius: 12px;
-    background: var(--text-3);
-    transition: background 0.15s;
-  }
-  .track::after {
-    content: "";
-    display: block;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fff;
-    transition: translate 0.15s;
-  }
-  [aria-checked="true"] .track {
-    background: var(--accent);
-  }
-  [aria-checked="true"] .track::after {
-    translate: 16px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track,
-    .track::after {
-      transition: none;
-    }
-  }
   .warn {
     margin: 8px 0 0;
     padding: 8px 10px;

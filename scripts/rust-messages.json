@@ -27,5 +27,9 @@
   "Richiesta non valida",
   "Accesso spento",
   "Accesso negato",
-  "Libreria non disponibile"
+  "Libreria non disponibile",
+  "Non riesco a controllare gli aggiornamenti: verifica la connessione a Internet",
+  "Lo scaricamento dell'aggiornamento si è interrotto: riprova",
+  "Il file dell'aggiornamento non è integro: non è stato installato",
+  "Non riesco ad avviare l'aggiornamento: scaricalo dal sito del progetto"
 ]

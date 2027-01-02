@@ -168,17 +168,9 @@
     el.querySelector<HTMLElement>("[role=menuitem]")?.focus();
   }
 
-  let strip = $state(stripFlag());
-  function stripFlag() {
-    try {
-      return localStorage.getItem("foto.filmstrip") !== "0";
-    } catch {
-      return true;
-    }
-  }
   function toggleStrip() {
-    strip = !strip;
-    saveFlag("foto.filmstrip", strip);
+    app.filmstrip = !app.filmstrip;
+    saveFlag("foto.filmstrip", app.filmstrip);
   }
 
   // "vedi originale": si carica al primo uso e si vede solo finché il pulsante è premuto
@@ -578,10 +570,10 @@
     {/if}
     <button
       class="icon-btn"
-      class:on={strip}
-      title={strip ? tr("Nascondi la striscia di miniature") : tr("Mostra la striscia di miniature")}
+      class:on={app.filmstrip}
+      title={app.filmstrip ? tr("Nascondi la striscia di miniature") : tr("Mostra la striscia di miniature")}
       aria-label={tr("Striscia di miniature")}
-      aria-pressed={strip}
+      aria-pressed={app.filmstrip}
       onclick={toggleStrip}
     >
       <Icon name="filmstrip" />
@@ -878,7 +870,7 @@
       </aside>
     {/if}
   </div>
-  {#if strip}
+  {#if app.filmstrip}
     <Filmstrip {list} bind:index />
   {/if}
 </div>

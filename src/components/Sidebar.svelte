@@ -4,6 +4,7 @@
   import { plural } from "../lib/format";
   import { closePerson } from "../lib/people";
   import { app, SECTIONS, type Section } from "../lib/state.svelte";
+  import { updates } from "../lib/updates.svelte";
   import { DONATIONS_OPEN } from "../lib/donations";
   import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
@@ -231,6 +232,11 @@
       <span class="ic"><Icon name="screenshots" /></span>
       <span class="label">{tr("Telefono…")}</span>
     </button>
+    <button class="item" title={tr("Impostazioni (Ctrl+,)")} onclick={() => (app.dialog = { kind: "settings" })}>
+      <span class="ic"><Icon name="gear" /></span>
+      <span class="label">{tr("Impostazioni…")}</span>
+      {#if updates.version}<span class="badge" role="img" aria-label={tr("Aggiornamento disponibile")} title={tr("Aggiornamento disponibile")}>1</span>{/if}
+    </button>
     <button class="item" onclick={() => (app.dialog = { kind: "about" })}>
       <span class="ic"><Icon name="info" /></span>
       <span class="label">{DONATIONS_OPEN ? tr("Informazioni e donazioni…") : tr("Informazioni…")}</span>
@@ -391,6 +397,18 @@
   .count {
     font-size: 12px;
     color: var(--text-3);
+  }
+  .badge {
+    flex: none;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #d70015;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
   }
   .footer {
     padding: 0 10px;

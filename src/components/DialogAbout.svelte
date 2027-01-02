@@ -2,8 +2,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { api } from "../lib/api";
   import { DONATIONS_OPEN, KOFI_OPEN, SPONSORS_OPEN } from "../lib/donations";
-  import { chooseLanguage, chosenLanguage, LANGUAGES, tr, trError, type Language } from "../lib/i18n";
-  import { app } from "../lib/state.svelte";
+  import { tr, trError } from "../lib/i18n";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -34,14 +33,6 @@
   <button type="button" class="btn" onclick={() => open("issues")}>{tr("Segnala un problema")}</button>
   <button type="button" class="btn" onclick={() => open("licenses")}>{tr("Licenze")}</button>
 </div>
-<label class="language">
-  {tr("Lingua")}
-  <!-- cambiare lingua ricarica l'app: non a metà di un'importazione -->
-  <select disabled={!!app.job} value={chosenLanguage() ?? ""} onchange={(e) => chooseLanguage((e.currentTarget.value || null) as Language | null)}>
-    <option value="">{tr("Lingua di Windows")}</option>
-    {#each Object.entries(LANGUAGES) as [id, name] (id)}<option value={id} lang={id}>{name}</option>{/each}
-  </select>
-</label>
 {#if DONATIONS_OPEN}
   <section>
     <h3>{tr("Sostieni Almond")}</h3>
@@ -92,11 +83,6 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 16px 0;
-  }
-  .language {
-    display: flex;
-    align-items: center;
-    gap: 10px;
   }
   section {
     margin: 16px 0;

@@ -9,6 +9,7 @@ mod meta;
 mod pool;
 mod scan;
 mod thumbs;
+mod update;
 mod web;
 mod wic;
 
@@ -169,6 +170,7 @@ pub struct AppState {
     data_dir: PathBuf,
     /// pagina web per iPhone
     web: web::Server,
+    updater: update::Updater,
 }
 
 impl AppState {
@@ -599,6 +601,7 @@ fn open_link(app: AppHandle, what: String) -> Result<(), String> {
     use windows::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
     let target = match what.as_str() {
         "project" => HSTRING::from(PROJECT),
+        "releases" => HSTRING::from(format!("{PROJECT}/releases/latest")),
         "issues" => HSTRING::from(format!("{PROJECT}/issues")),
         "sponsors" => HSTRING::from(SPONSORS),
         "kofi" => HSTRING::from(kofi_url(include_str!("../../src/lib/donations.json")).ok_or("Collegamento sconosciuto")?),
@@ -1105,11 +1108,13 @@ pub fn run() {
                 config_dir: config_dir.clone(),
                 data_dir,
                 web: web::Server::default(),
+                updater: update::Updater::default(),
             });
             if server {
                 web::run_server(app.handle());
                 return Ok(());
             }
+            update::clean(&app.state::<AppState>().data_dir);
             let settings = load_settings(&config_dir);
             if let Some(root) = settings.library {
                 let state = app.state::<AppState>();
@@ -1167,7 +1172,10 @@ pub fn run() {
             commands::media_extensions,
             web::phone_status,
             web::phone_set,
-            web::phone_revoke
+            web::phone_revoke,
+            update::update_check,
+            update::update_download,
+            update::update_install
         ])
         .run(context)
         .expect("errore durante l'avvio di Foto");

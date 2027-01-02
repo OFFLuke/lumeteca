@@ -43,8 +43,14 @@ Test-That 'iPhone page served with the key' { (Get-Status "almond=$token") -eq '
 Test-That 'start with Windows enabled' { (Get-AutoStart) -like '*almond.exe*--server*' }
 Test-That 'app stays open' { -not $app.HasExited } 5
 
-Invoke-Silent $Installer
+# the same way the app updates itself: the running app is closed and comes back on its own
+$p = Start-Process $Installer '/P', '/R', '/UPDATE' -PassThru
+if (-not $p.WaitForExit(180000)) { throw 'The update did not finish' }
+if ($p.ExitCode) { throw "The update returned error $($p.ExitCode)" }
 Test-That 'update succeeded' { Test-Path "$dir\almond.exe" } 5
+Test-That 'old app closed' { $app.HasExited }
+Test-That 'app reopened after the update' { Get-CimInstance Win32_Process -Filter "Name='almond.exe'" | Where-Object { $_.CommandLine -notlike '*--server*' } }
+Test-That 'iPhone page back after the update' { (Get-Status "almond=$token") -eq '200' }
 Test-That 'update keeps start with Windows' { Get-AutoStart } 5
 
 Invoke-Silent "$dir\uninstall.exe"

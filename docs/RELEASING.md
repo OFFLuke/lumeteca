@@ -27,4 +27,6 @@
 
 4. GitHub builds and tests the installer, then prepares a draft on the releases page. Try it, then publish the draft.
 
+Publishing the draft is what offers the update to everyone who has Almond. The app looks for the file ending in `_x64-setup.exe` in the latest release and checks it against the SHA-256 digest GitHub calculates, so do not rename or replace it.
+
 The installer is not signed, so Windows shows a warning. A signing certificate reduces it and can be added later.

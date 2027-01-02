@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Updates inside the app.** Almond tells you in the sidebar and in Settings when a new version is out, and installs it with one click. You can turn the automatic check off.
+- **Settings**, in the sidebar or with Ctrl+,: light or dark theme, language, the view shown when opening, original proportions, thumbnail strip, library and phone access.
+
 ## 0.3.0
 
 - **New map in Places.** The built-in map now has real coastlines, borders, regions, lakes and rivers, and still works without Internet.

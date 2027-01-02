@@ -9,7 +9,10 @@
   import DialogImport from "./DialogImport.svelte";
   import DialogKeywords from "./DialogKeywords.svelte";
   import DialogPhone from "./DialogPhone.svelte";
+  import DialogSettings from "./DialogSettings.svelte";
   import { tr } from "../lib/i18n";
+
+  let { onchangelibrary }: { onchangelibrary: () => void } = $props();
 
   let busy = $state(false);
 
@@ -54,6 +57,8 @@
         <DialogPhone onclose={close} />
       {:else if d.kind === "about"}
         <DialogAbout onclose={close} />
+      {:else if d.kind === "settings"}
+        <DialogSettings onclose={close} {onchangelibrary} />
       {:else if d.kind === "album"}
         <DialogAlbum kind={d.albumKind} ids={d.ids} edit={d.edit} onclose={close} />
       {:else if d.kind === "add-to-album"}
@@ -163,6 +168,55 @@
     .choice.on {
       background: var(--accent);
       color: #fff;
+    }
+    .switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-size: 13px;
+      width: 100%;
+      padding: 6px 0;
+      border-radius: 7px;
+      font-weight: 500;
+    }
+    .switch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .switch[aria-disabled="true"] {
+      opacity: 0.45;
+    }
+    .track {
+      flex: none;
+      width: 40px;
+      height: 24px;
+      padding: 2px;
+      border-radius: 12px;
+      background: var(--text-3);
+      transition: background 0.15s;
+    }
+    .track::after {
+      content: "";
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: translate 0.15s;
+    }
+    [aria-checked="true"] .track {
+      background: var(--accent);
+    }
+    [aria-checked="true"] .track::after {
+      translate: 16px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .track,
+      .track::after {
+        transition: none;
+      }
     }
   }
 </style>

@@ -282,7 +282,12 @@ export const api = {
   importFiles: (source: ImportSource | null, paths: string[]) =>
     invoke<{ imported: number; skipped: number; failed: number }>("import_files", { source, paths }),
   mediaExtensions: () => invoke<string[]>("media_extensions"),
-  openLink: (what: "project" | "issues" | "sponsors" | "kofi" | "licenses") => invoke<void>("open_link", { what }),
+  openLink: (what: "project" | "releases" | "issues" | "sponsors" | "kofi" | "licenses") => invoke<void>("open_link", { what }),
+  /** versione più nuova di questa, se c'è */
+  updateCheck: () => invoke<string | null>("update_check"),
+  updateDownload: () => invoke<void>("update_download"),
+  /** avvia l'installer scaricato e chiude l'app */
+  updateInstall: () => invoke<void>("update_install"),
   phoneStatus: () => invoke<PhoneStatus>("phone_status"),
   phoneSet: (enabled: boolean) => invoke<PhoneStatus>("phone_set", { enabled }),
   /** cambia la chiave: tutti i telefoni devono inquadrare il nuovo codice */
