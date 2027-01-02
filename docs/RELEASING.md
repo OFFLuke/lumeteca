@@ -21,8 +21,8 @@
 3. Create the tag:
 
    ```powershell
-   git tag v0.3.0
-   git push origin v0.3.0
+   git tag v0.4.0
+   git push origin v0.4.0
    ```
 
 4. GitHub builds and tests the installer, then prepares a draft on the releases page. Try it, then publish the draft.

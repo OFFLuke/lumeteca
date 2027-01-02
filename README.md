@@ -66,7 +66,7 @@ You need 64-bit Windows 10 or 11. Administrator rights are not required.
    If they match, choose **More info → Run anyway**.
 3. Open Almond and choose your photo folder.
 
-**Updating.** From the version after 0.3.0, Almond tells you when a new version is out: press **Update** in **Settings…** and it does the rest. From 0.3.0 or 0.2.0, download the new installer and open it, without uninstalling. Your photos, albums, people and edits stay.
+**Updating.** From version 0.4.0, Almond tells you when a new version is out: press **Update** in **Settings…** and it does the rest. From 0.3.0 or 0.2.0, download the new installer and open it, without uninstalling. Your photos, albums, people and edits stay.
 
 [FFmpeg](https://ffmpeg.org) is useful for the thumbnails of some videos. iPhone HEIC photos need the HEIF and HEVC extensions from the Microsoft Store.
 

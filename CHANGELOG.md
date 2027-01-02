@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Updates inside the app.** Almond tells you in the sidebar and in Settings when a new version is out, and installs it with one click. You can turn the automatic check off.
 - **Settings**, in the sidebar or with Ctrl+,: light or dark theme, language, the view shown when opening, original proportions, thumbnail strip, library and phone access.
